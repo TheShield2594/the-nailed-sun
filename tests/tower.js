@@ -132,7 +132,10 @@
     const was = pose();
     at(300, 0);
     NS.updTower(0.03);
-    r.stays = W.st === 3;
+    // not even dying puts it back up
+    NS.respawn();
+    NS.updTower(0.03);
+    r.stays = W.st === 3 && P.q.twr > 0;
     NS.towerUp();
     r.up = [W.st, W.leg.every(L => L.on), W.col.every(c => !c.off), W.wr.every(c => c.off)];
     P.q.twr = 271;

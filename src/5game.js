@@ -248,7 +248,8 @@ function respawn() {
   BOSS = null;
   clearHaz();
   resetArena();
-  towerUp();
+  // he will want his water tower again. Without him the wreck stays where it fell
+  if (!P.k_tallow) towerUp();
   PR.forEach(q => scene.remove(q.m));
   PR.length = 0;
   POOLS.length = 0;
