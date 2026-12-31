@@ -711,7 +711,8 @@ function load(s) {
   start0();
 }
 /* ---------- input ---------- */
-const canPlay = () => mode === 'play' && !P.dead;
+const inPlay = () => mode === 'play' && !P.dead,
+  canPlay = () => inPlay() && !HAUL.held;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
   const c = e.code;
@@ -720,7 +721,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(c) && !ov) e.preventDefault();
-  if (e.repeat) return;
+  if (e.repeat || HAUL.held) return;
   if (ov === 'cut') return;
   if (ov === 'choose') {
     const n = +e.key;
@@ -966,13 +967,13 @@ document.addEventListener('pointerlockchange', () => {
       wantLock = false;
       return;
     }
-    if (canPlay() && !ov) menu();
+    if (inPlay() && !ov) menu();
   }
 });
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) {
     save();
-    if (canPlay() && !ov) menu();
+    if (inPlay() && !ov) menu();
     if (AC) AC.suspend();
   } else if (AC) AC.resume();
 });
@@ -1110,6 +1111,7 @@ function pad(dt) {
     if (e[0] && $('stay')) $('stay').click();
     return;
   }
+  if (HAUL.held) return;
   if (ov === 'cut') {
     if (CUT) CUT.hk = pr(0) || pr(2);
     return;
@@ -1203,6 +1205,7 @@ function findUse() {
   return b;
 }
 function useNow() {
+  if (HAUL.held) return false;
   if (ov === 'say') {
     nextOv();
     return true;
@@ -3206,6 +3209,9 @@ if (TST)
     SUN,
     SUN0,
     HAUL,
+    get SKT() {
+      return SKT;
+    },
     E,
     GR,
     NAILS,

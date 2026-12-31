@@ -1172,7 +1172,8 @@ p=modelMatrix*p;y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}`,
       for (let j = 0; j < h; j++)
         for (let i = 0; i < w; i++) {
           const k = ((j0 + j) * n + i0 + i) * 4;
-          SKT.a[k] = q[(j * w + w - 1 - i) * 4];
+          // never lower: whatever is far from the player is hidden just now, but it is still there
+          SKT.a[k] = Math.max(SKT.a[k], q[(j * w + w - 1 - i) * 4]);
           hf[k] = T.DataUtils.toHalfFloat(SKT.a[k]);
         }
     }

@@ -25,12 +25,14 @@ TY = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
 NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4, 'MAT4': 16}
 views = [bi[v.get('byteOffset', 0) :][: v['byteLength']] for v in j['bufferViews']]
 uses = [a.get('bufferView') for a in j['accessors']]
+refs = [i for m in j['meshes'] for p in m['primitives'] for i in (p['indices'], *p['attributes'].values())]
 
 
 def read(i):
     a = j['accessors'][i]
     v = j['bufferViews'][a['bufferView']]
-    assert uses.count(a['bufferView']) == 1 and not a.get('byteOffset') and 'byteStride' not in v, 'parts share their data'
+    if uses.count(a['bufferView']) > 1 or refs.count(i) > 1 or a.get('byteOffset') or 'byteStride' in v:
+        sys.exit('parts of this model share their data, so thinning one would break another. Nothing was written')
     return np.frombuffer(views[a['bufferView']], TY[a['componentType']])[: a['count'] * NC[a['type']]].reshape(a['count'], -1)
 
 
@@ -52,6 +54,8 @@ for mi, m in enumerate(j['meshes']):
         total += was
         t = want.pop(k, None)
         if t and t < was:
+            if p.get('targets'):
+                sys.exit(k + ' has morph shapes, which this cannot thin. Nothing was written')
             at = p['attributes']
             pos = np.ascontiguousarray(read(at['POSITION']), np.float32)
             nor = read(at['NORMAL']).astype(np.float32)

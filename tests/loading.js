@@ -93,6 +93,20 @@ const fs = require('fs'),
   ok('no boss before his model', !rail[1] && !rail[4], rail);
   ok('past the edge of town the game waits', !rail[0] && rail[2] && rail[3] === 0 && !rail[5], rail);
 
+  const key = c => {
+    dispatchEvent(new KeyboardEvent('keydown', { code: c }));
+    dispatchEvent(new KeyboardEvent('keyup', { code: c }));
+    return NS.P.tonic;
+  };
+  const drunk = await p.evaluate(k => {
+    window.key = eval(k);
+    NS.P.tonic = 2;
+    NS.P.hp = 50;
+    window.sky0 = NS.SKT.a.slice();
+    return [key('KeyH'), NS.P.hp];
+  }, key.toString());
+  ok('keys do nothing behind the loading screen', drunk[0] === 2 && drunk[1] === 50, drunk);
+
   release();
   await p.waitForFunction(() => NS.HAUL.bad, null, { timeout: 20000 }).catch(() => {});
   await p.waitForTimeout(200);
@@ -106,6 +120,19 @@ const fs = require('fs'),
     after[1],
     all
   ]);
+  const sky = await run(() => {
+    const a = NS.SKT.a;
+    let up = 0,
+      down = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      if (a[i] > sky0[i] + 0.05) up++;
+      if (a[i] < sky0[i] - 0.05) down++;
+    }
+    return [up, down];
+  });
+  ok('the new things shade the ground, and nothing old stops doing so', sky[0] > 0 && !sky[1], sky);
+  const sip = await run(() => [key('KeyH'), NS.P.hp]);
+  ok('and the keys work again', sip[0] === 1, sip);
   ok('the ghosts are in town', (await run(() => NS.GH.length)) >= 4);
   const boss = await run(() => {
     NS.P.hp = NS.P.max = 1e6;
