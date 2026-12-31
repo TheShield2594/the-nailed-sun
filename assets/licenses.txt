@@ -1,0 +1,76 @@
+People and motion capture: Microsoft Rocketbox avatar library (modified).
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+Scanned materials and props: Poly Haven, polyhaven.com, CC0.
+Engine: three.js r160, MIT, copyright 2010-2023 three.js authors.
+
+Recorded sound, all CC0, from OpenGameArt.org: The Free Firearm Sound Library (Ben Jaszczak and contributors); shotgun, handgun and gun reload sounds; Fantozzi's Footsteps (Fantozzi); shovel sound; death and pain grunts; creaky door hinge; door lock sounds; a cold wind; crickets ambient noise. Trimmed and mixed for this game.
+
+Models by other artists, from Sketchfab, resized, re-textured, simplified or re-rigged for this game.
+Creative Commons Attribution 4.0 (creativecommons.org/licenses/by/4.0):
+ Saloon Modular Interior (Assembled), LaurenD (sketchfab.com/lollidrops)
+ Flintlock Rifle, Robert Berrier (sketchfab.com/robertberrier)
+ Locomotive, yanix (sketchfab.com/yanix)
+ old railway container, lowpoly, snofaeratu (sketchfab.com/snofaeratu)
+ DAOtown Building Kit (three buildings and the water tower), m3org (sketchfab.com/m3org)
+ Western Safe, Thomas_Crozelon (sketchfab.com/Thomas_Crozelon)
+ IRON VAGABOND, The Nameless Swordsman, 6 (sketchfab.com/Atahan3D)
+ FP arms; Cultist Tpose; Skeleton Lord; Portal, DJMaesen (sketchfab.com/bumstrum)
+ Henry Lever-Action Rifle, Zverev Kirill (sketchfab.com/Zverev)
+ Double Barrel Shotgun, Ryan_Nein (sketchfab.com/Ryan_Nein)
+ Realistic HD Saguaro cactus (14/30), PlantCatalog (sketchfab.com/PlantCatalog)
+Creative Commons Attribution-ShareAlike 4.0 (creativecommons.org/licenses/by-sa/4.0):
+ Covered wagon, shuvalov.di (sketchfab.com/shuvalov.di)
+Non-commercial use only:
+ .38 Special Revolver, David Boese (sketchfab.com/imsumdave), CC BY-NC 4.0 (creativecommons.org/licenses/by-nc/4.0)
+ Horse, kenchoo (sketchfab.com/kenchoo), CC BY-NC-SA 4.0 (creativecommons.org/licenses/by-nc-sa/4.0)
+
+Added in version 11 (reduced, re-textured, rigged)
+Camel (Download the original glb) by kenchoo (https://sketchfab.com/kenchoo) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/camel-download-the-original-glb-05a0854fb54d4e34a100016545cc69e5
+Realistic (Stag) Deer animal 3d model free by iRahulRajput (https://sketchfab.com/rt699448) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/realistic-stag-deer-animal-3d-model-free-f27d14c45f2848059377cb9d7d35334f
+Goat by Tolibjon (https://sketchfab.com/tolibjon) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/goat-15692d6248564a19bf2514ce2344ce70
+White-headed Vulture by The Watt Institution (https://sketchfab.com/wattinstitution) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/white-headed-vulture-9401b9b4925f47a390f027d7b57fc3e0
+Crow by Alexei Ostapenko (https://sketchfab.com/alexanders823) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/crow-d5a9b0df4da3493688b63ce42c8a83e2
+Model 31A - Timber Rattlesnake by DigitalLife3D (https://sketchfab.com/DigitalLife3D) | CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/) | https://sketchfab.com/3d-models/model-31a-timber-rattlesnake-86ea4c029d004fbcb2ccc9409f5579cc
+Crimson Death Knight - Dual Falchions by Pigcraft (https://sketchfab.com/s8819296) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/crimson-death-knight-dual-falchions-08a29190cc7d458dbaf1085991520ef5
+Gaunt Hourglass Reaper - Dark Fantasy by Pigcraft (https://sketchfab.com/s8819296) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/gaunt-hourglass-reaper-dark-fantasy-7a33723f2cdc495c813990911a7bb6e9
+Arbalest Marksman - Ghillie Cloak Sniper by Pigcraft (https://sketchfab.com/s8819296) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/arbalest-marksman-ghillie-cloak-sniper-aa6875dcd8f644c3be8a4596064b31f2
+Corrupted Fallen Priest - Dark Fantasy by Pigcraft (https://sketchfab.com/s8819296) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/corrupted-fallen-priest-dark-fantasy-1ab734d8c4464ae49d5b5091f3ea2afc
+
+Ground materials (GroundDirt_01, GroundDirt_02, GroundDirt_06, GroundMud_01; recoloured and reduced)
+From "Materials_Ground_Dirt_01". Author and licence still to be confirmed.
+
+Added in version 13 (reduced, re-textured, rigged)
+SISTER VESPER // The Veiled Oath by 6 (https://sketchfab.com/Atahan3D) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/sister-vesper-the-veiled-oath-246f90ea0e5843258546911111ee9380
+Old Shovel by Oliver Triplett (https://sketchfab.com/OliverTriplett) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/old-shovel-5ea945cb4d9a4bd387fb9d6ed74527f1
+PPSH-41 Low Poly by Leonard Doye Alias Leoskateman (https://sketchfab.com/leoskateman) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/ppsh-41-low-poly-c42640eeecd34b4883be758687a0fba7
+Minecart - LowPoly - Rigged by Veeds (https://sketchfab.com/veeds3d) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/minecart-lowpoly-rigged-1c50029664cf4ee5813066058b3efe62
+Abandoned Mine Entrance Portal by Pigcraft (https://sketchfab.com/s8819296) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/abandoned-mine-entrance-portal-3610d41ccd0e4b8e834ec73cb61a70f6
+
+Music: composed for this game, performed from samples of the Versilian Studios Chamber Orchestra 2, Community Edition (CC0 1.0, github.com/sgossner/VSCO-2-CE) and guitar and harmonium samples from tonejs-instruments by Nicholaus P. Brosowsky (CC BY 3.0, github.com/nbrosowsky/tonejs-instruments).
+Voices: synthetic, generated with Kokoro-82M (Apache License 2.0, huggingface.co/hexgrad/Kokoro-82M). No real person was recorded.
+
+Made for this game with Tripo Studio (AI generated from written descriptions, then reduced and rigged): the fifteen townsfolk, Brother Tallow, Sister Vitrine, Mother Meridian, Wren's bed, the dog, the coyotes and the railway water crane.
+
+Lettering: Grenze and Grenze Gotisch by Omnibus-Type, SIL Open Font License 1.1 (openfontlicense.org).

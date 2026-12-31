@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.glb binary
+*.webp binary
+*.mp3 binary
+*.dat binary
+src/vendor.js -diff linguist-vendored
+src/fonts.css -diff

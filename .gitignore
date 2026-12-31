@@ -1,0 +1,11 @@
+node_modules/
+dist/
+tests/shots/
+tests/results.txt
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.env
+.env.*
+.claude/settings.local.json

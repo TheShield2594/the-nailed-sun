@@ -1,0 +1,107 @@
+# Roadmap
+
+Updated 31 December 2026. Tick things off here in the same change that finishes them.
+
+## Waiting on Brandon
+
+Nobody else can do these. The first one decides the order of everything under "Next".
+
+- [ ] **Send the speed read-out.** In the game: Settings, then Speed read-out, On. Copy the lines from the corner of the screen in these four spots, and say which computer it was:
+
+  | Spot | fps | ms a frame, slowest | the page itself | triangles, draws | quality and size |
+  | --- | --- | --- | --- | --- | --- |
+  | Vesper, main street | | | | | |
+  | The same, while dragging the sun | | | | | |
+  | The Blind Eye, looking out | | | | | |
+  | Lucky Thursday mine | | | | | |
+
+  The graphics card is on the last line. If you can, do it on a second, weaker machine too.
+- [ ] **Listen.** 82 new sound takes went in without anybody hearing them. What is too loud, wrong, or missing? Try a fight in the street, a gunshot from indoors, and the mine.
+- [ ] **Play the first hour** and say what felt slow, unclear or unfair. No test can judge that.
+- [ ] **Try a phone and Safari.** Neither has ever been tested.
+- [ ] **Where did the ground textures come from?** Four of them ("Materials_Ground_Dirt_01") have no known author or licence. Until that is known, or they are replaced, the repository should stay private.
+- [ ] **Decide: may Wren live?** The plan has a third, hidden ending for people who dig for the truth. Recommended: yes.
+- [ ] **Decide: how long should it be?** Recommended: three to five good hours, not more.
+
+## Next
+
+The read-out picks the order. If dragging the sun is slow, start with 1. If it is already smooth, start with 3.
+
+1. **Make dragging the sun cheap.** It redraws the wide shadow every third frame, up to 8.5 million extra triangles when last measured. Use simple shapes in that shadow and leave small things out. Files: `1core`, `0assets`. Check: `tests/look/cost.js`, and the four sun puzzles in `story`.
+2. **Load less before the title.** 109 MB has to arrive first, and about a third belongs to bosses and places nobody can reach in the first minutes. Load the graveyard and town, then the rest during play. Risk: a boss arriving before his model.
+3. **A deeper mine: push your luck.** Each level pays more. Dying loses what you have not carried out. Show plainly what is at stake, and always leave a way to walk out.
+4. **Show rewards early.** A sealed door, a relic behind glass, a boss's hat on display, all seen long before they can be had.
+5. **One building that falls down:** the railway water tower, in separate pieces that hold each other up. Take the legs away and it comes down. Enemies must find their way around the wreck. Only if it is fun does another building follow.
+
+## The wagon road
+
+The first big piece of new story, and the test for five new systems at once. About 30 to 40 minutes of play.
+
+Gus hears that oil and prisoners leave Sorrow Junction at noon. You block the pass and fight, put a shadow over the road and cut people loose, or walk in wearing a robe. Moss rides with you and cares about the prisoners more than the oil. One of them is an acolyte who tried to leave. You decide what happens to her, the cult finds out, and what she knows points to a house and its cellar.
+
+It brings in:
+
+- **A cult that answers back.** One saved number, going up and down: careless, watchful, hunting, desperate. Whoever killed you last leads the hunters. Always a warning first.
+- **A traitor, and a choice** that shows in town afterwards.
+- **Somebody to ride with.** On set missions first. They can be knocked down, not killed. No friendship meter.
+- **Guns you build.** Sight, barrel, stock, magazine. Every part gives something up.
+- **A house with a secret.** No marker, a note that is lying, a way down.
+- **Difficulty:** three settings that change how sharp enemies are, never how much health they have.
+
+It is done when it can be finished all three ways, each choice shows in Vesper, and Brandon says he would play another.
+
+**After that, in order:** the cult's full reply; Supper Row, a dead residential street with two more houses; Abel, Edda and the traitor as companions; the third ending; polish.
+
+## Smaller things
+
+| What | Why |
+| --- | --- |
+| Reward sneaking: extra damage from behind, a quiet shovel | Hiding works but gains nothing |
+| Rest the sun near 28 degrees instead of 44 | It is late afternoon, but the shadows are short |
+| Rebuild the great nail, the floor by Wren's bed and the near grass | The weakest things close to the camera |
+| Lighter far versions of people, animals and big props | A person 100 m away costs the same as one beside you |
+| Camps refill after story steps, not after seven minutes | A cleared camp should mean something |
+| Blinks and small head turns | Faces are still in close-ups |
+| Bring the plain cultist down from 24,500 triangles | Over budget |
+| Weapon evolution: a +6 gun and a boss relic become something new | After gun parts |
+| Hat, coat, boots and charm as small sets | After gun parts |
+| Key changes, text size | Settings are still thin |
+| A second playthrough with harder camps and kept guns | Later, and optional |
+
+## Technology asked for
+
+| Request | State |
+| --- | --- |
+| Joint limits, planted feet, slopes and steps, springs for tails and cloth | Done. Hair cannot move: it is part of the head models. A full sprint still slides a little |
+| Fog, bloom, colour grading, ambient occlusion, contact shadows | Done |
+| Sound variations, 3D, rooms, walls | Done, not yet heard by a person |
+| Global illumination | One bounce, from what is on screen. More only if the read-out shows room |
+| ACES tone mapping | The game uses AgX. Try ACES side by side if wanted |
+| Physics engine, collapsing buildings | Starts with the water tower, above |
+| Blender with exposed settings, geometry from scripts | Blender prepares the characters. Next: the nail, Wren's floor, rocks |
+| Triangle budgets, detail kept in normal maps | Done for most characters. Baked occlusion maps are optional |
+| WebGPU | Not planned. Every shader would have to be rewritten. Look again after the read-out |
+| ElevenLabs | Not connected. Files made there can be added to `assets/` |
+
+## Known limits
+
+- Real speed, sound, phones and Safari are untested, as above.
+- Several tests check the main result of each step and print the rest. They were read by a person until now; make them stricter as you touch them.
+- In 4 of 30 straight runs at the cliffs, the test robot got to the top without the path: twice on the Pulpit, once each on the Anvil and the Hat. Nobody has looked at whether it matters.
+- There is no check that catches a name used before its file has loaded. Only starting the game does.
+- The recordings and sample packs behind the sounds and music are not in the repository. `assets/licenses.txt` says where they came from.
+
+## Done
+
+**31 December 2026**
+- Finds page, loot beams with rings, a named nemesis on the map who survives a reload, near misses, omens that fit how you play
+- Fixed: boss guns, boss pages and named guns were lost for good if you reloaded before picking them up
+- Fixed: cultists chasing you walked off the sides of bridges
+- Planted feet, joint limits, springs; 82 sound takes, 3D sound, walls and rooms
+- New Brother Tallow and Mother Meridian
+- Main street from 10.2 to 7 million triangles, the mine from 3.5 to 0.7 million
+- Backup saves, recovery from a graphics crash, a starting quality for each device, more settings
+- Moved to this repository: code reformatted with no change to the program, one build script, tests that pass or fail
+
+**Before**
+- The whole story with four bosses and two endings, the siege, the train, 11 side jobs, Vesper and its people, crafting, horses, music and voices

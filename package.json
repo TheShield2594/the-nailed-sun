@@ -1,0 +1,16 @@
+{
+  "name": "the-nailed-sun",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A first-person desert adventure in the browser, where you can grab the sun and move every shadow.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node scripts/build.mjs --check",
+    "start": "npm run build && node scripts/serve.mjs",
+    "test": "npm run build && node tests/run.mjs",
+    "test:full": "npm run build && node tests/run.mjs --full",
+    "format": "prettier --write src/*.js src/style.css scripts tests"
+  },
+  "engines": { "node": ">=20" },
+  "devDependencies": { "playwright": "1.63.0", "prettier": "3.10.3" }
+}
