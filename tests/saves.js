@@ -61,6 +61,7 @@
     await p.waitForFunction(() => window.NS && !document.getElementById('title').hidden, null, {
       timeout: 100000
     });
+    await require('./lib/browser').all(p);
     const o = await p.evaluate(() => {
       const c = document.querySelector('#cont'),
         r = { shown: !c.hidden, msg: NS.SAVEN, coin: NS.HASSAVE && NS.HASSAVE.coin };

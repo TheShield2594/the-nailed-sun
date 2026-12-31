@@ -24,6 +24,7 @@ Tests need `npx playwright install chromium` once. `dist/index.html` cannot be o
 | Path | What |
 | --- | --- |
 | `src/` | The code. `scripts/order.json` gives the order the files are joined in |
+| `scripts/late.json` | Models that load after the title: bosses, elites, ghosts, far places |
 | `src/page.html`, `style.css`, `fonts.css` | The page around the canvas, its styles, two embedded typefaces |
 | `src/vendor.js` | Three.js r160 with loaders. Never edit |
 | `assets/game/` | Models, textures, sound effects. The file name is the name used in code |
@@ -92,6 +93,7 @@ People have games in progress. The save is `localStorage['nailed-sun-1']`, with 
 - **Menus are HTML, the HUD is a canvas** (`hud()` in `6main.js`). Class names are global: `.goal`, `.nem` and other short ones are taken.
 - **A `banner` must have `t` of 5 or less**, or it starts invisible.
 - **An open choice card stops the world.** Tests that walk around close overlays each frame.
+- **Models that arrive late.** Nothing in `scripts/late.json` exists before `HAUL.done`. `restNeed()` in `6main.js` holds the game when the player gets ahead of the download. If you use one of those models near Vesper or before story stage 3, take it off the list. `node tests/run.mjs loading` checks this.
 - **Memory.** Textures want about 1.9 GB on High. Keep new character textures at 1,024 for colour and 512 for detail (`tools/models/shrink.py`).
 - **Triangle budgets:** townsfolk 14,000, animals 9,000, bosses and elites about 20,000. Big scatter must be instanced and drawn only near (`nearInst` in `0assets.js`).
 

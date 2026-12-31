@@ -104,6 +104,7 @@
   await p.goto('about:blank');
   await p.goto('http://x/#lowtest2');
   await p.waitForFunction(() => !document.getElementById('title').hidden, null, { timeout: 80000 });
+  await require('./lib/browser').all(p);
   await T('loaded', () => {
     document.getElementById('cont').click();
     const P = NS.P;

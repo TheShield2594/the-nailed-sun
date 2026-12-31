@@ -4,7 +4,7 @@ A first-person desert adventure for the browser. The sun is nailed to the sky. Y
 
 ## Play it
 
-**Online:** https://theshield2594.github.io/the-nailed-sun/ (about 110 MB loads before the title)
+**Online:** https://theshield2594.github.io/the-nailed-sun/ (about 80 MB loads before the title, and 28 MB more while you play)
 
 **On your own computer:** you need [Node.js](https://nodejs.org) 20 or newer.
 

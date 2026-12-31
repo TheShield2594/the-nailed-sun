@@ -6,6 +6,9 @@ const path = require('path'),
 const DIST = path.join(__dirname, '../../dist/');
 
 exports.DIST = DIST;
+// Bosses, elites, ghosts and far places arrive after the title. Every test but the loading one wants them there.
+// Call it after a reload too: Continue waits for them, and a test that looks at once sees the title
+exports.all = p => p.waitForFunction(() => !window.NS || NS.HAUL.done, null, { timeout: 90000 });
 exports.open = async (o = {}) => {
   if (!fs.existsSync(DIST + 'index.html')) {
     console.log('FAIL nothing is built. Run: npm run build');
@@ -38,9 +41,11 @@ exports.open = async (o = {}) => {
       contentType: f.endsWith('.html') ? 'text/html' : f.endsWith('.js') ? 'text/javascript' : undefined
     });
   });
+  if (o.before) await o.before(p);
   await p.goto('http://x/#' + (o.h || 'lowtest2'));
   await p
     .waitForFunction(() => !document.getElementById('title').hidden, null, { timeout: o.to || 150000 })
     .catch(() => errs.push('boot timeout'));
+  if (!o.early) await exports.all(p).catch(() => errs.push('the second load never finished'));
   return { b, p, errs };
 };

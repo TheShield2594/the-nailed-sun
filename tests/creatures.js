@@ -137,6 +137,16 @@
       .map(a => a.m.mesh.map(m => +m.visible).join(''))
       .join(' ')
   );
+  await T('triangles', () => {
+    let n = 0;
+    NS.AS.g.cult.scene.traverse(m => m.isMesh && (n += m.geometry.index.count / 3));
+    return n;
+  });
+  ok(
+    'a plain cultist stays within 14,000 triangles',
+    V.triangles > 8000 && V.triangles <= 14000,
+    V.triangles
+  );
   ok('the hourkeeper trades', V.keeper.length >= 6, V.keeper);
   ok('a nemesis hurts and can be killed', V.nemesis[2] > 0 && V.nemesis[3], V.nemesis);
   ok('a marksman hits from afar and can be killed', V.marksman[1] > 0 && V.marksman[2], V.marksman);

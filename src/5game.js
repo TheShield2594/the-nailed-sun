@@ -189,7 +189,7 @@ function respawn() {
   SEALS.length = 0;
   if (SUN.lock && !SG_) {
     SUN.lock = false;
-    SUN.tel = 45 * D2R;
+    SUN.tel = SUN0.el;
   }
   BOSS = null;
   clearHaz();
@@ -1865,7 +1865,8 @@ function updGroups(dt) {
         !(g.boss && P['k_' + g.ts[0]]) &&
         !(g.once && P['o_' + g.id]) &&
         (!g.need || g.need()) &&
-        E.length < 26
+        E.length < 26 &&
+        (HAUL.done || !(g.boss || g.el))
       ) {
         g.up = true;
         g.left = 0;
@@ -1909,7 +1910,7 @@ function updGroups(dt) {
       g.left = 0;
       if (SUN.lock) {
         SUN.lock = false;
-        SUN.tel = 45 * D2R;
+        SUN.tel = SUN0.el;
         for (const s of SEALS) scene.remove(s.m);
         SEALS.length = 0;
       }

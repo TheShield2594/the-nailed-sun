@@ -408,23 +408,24 @@ function spawn(t, x, z, o = {}) {
       choir: ['gold'],
       glass: ['iron', 'bronze']
     }[t];
-  const KN = hol
-    ? 'hollow'
-    : t === 'marrow'
-      ? 'priest'
-      : t === 'meridian' || t === 'vitrine' || t === 'tallow'
-        ? t
-        : o.elite && t === 'choir'
-          ? 'vesper'
-          : o.nem || (o.elite && t === 'acolyte' && !D.boss && o.elite.length % 2)
-            ? 'crimson'
-            : o.elite && !D.boss
-              ? 'knight'
-              : t === 'vigil' && Math.random() < 0.4
-                ? 'marksman'
-                : !D.boss && (t === 'vigil' || t === 'acolyte') && Math.random() < 0.42
-                  ? 'plague'
-                  : 'cult';
+  const KN0 = hol
+      ? 'hollow'
+      : t === 'marrow'
+        ? 'priest'
+        : t === 'meridian' || t === 'vitrine' || t === 'tallow'
+          ? t
+          : o.elite && t === 'choir'
+            ? 'vesper'
+            : o.nem || (o.elite && t === 'acolyte' && !D.boss && o.elite.length % 2)
+              ? 'crimson'
+              : o.elite && !D.boss
+                ? 'knight'
+                : t === 'vigil' && Math.random() < 0.4
+                  ? 'marksman'
+                  : !D.boss && (t === 'vigil' || t === 'acolyte') && Math.random() < 0.42
+                    ? 'plague'
+                    : 'cult',
+    KN = AS.g[KN0] ? KN0 : 'cult'; // the special ones may still be on their way (HAUL)
   const per = new Person(
     KN,
     KN === 'knight'

@@ -18,20 +18,26 @@ const BLOB = {};
     return u;
   };
 }
-// name: [pack, offset, length]. The build writes these three; do not fill them in by hand
+// PIX is name: [pack, offset, length]. PACKSIZE is what comes before the title and what comes after it. LATE is
+// scripts/late.json. The build writes these four; do not fill them in by hand
 const PIX = {},
   PACK = '',
-  PACKSIZE = 0;
+  PACKSIZE = [0, 0],
+  LATE = [];
+// the second load: bosses, elites, ghosts and far places. Nothing may use a model in LATE before HAUL.done
+const HAUL = { done: false, got: 0, bad: false, held: false, then: [] },
+  PK = {},
+  LDR = { l: null };
 async function loadAssets(prog) {
   let got = 0;
-  const size = PACKSIZE;
-  const pk = {};
+  const size = PACKSIZE[0];
   const grab = async p => {
     const [i, o, n] = PIX[p];
-    return (await (pk[i] = pk[i] || grab0(PACK + '_' + i + '.bin'))).slice(o, o + n);
+    return (await (PK[i] = PK[i] || grab0(PACK + '_' + i + '.bin'))).slice(o, o + n);
   };
   const grab0 = async (p, tries = 3) => {
-    for (;;)
+    for (;;) {
+      let n = 0;
       try {
         const r = await fetch(p);
         if (!r.ok) throw Error(p + ' ' + r.status);
@@ -43,7 +49,6 @@ async function loadAssets(prog) {
           return b;
         }
         const cs = [];
-        let n = 0;
         for (;;) {
           const { done, value } = await rd.read();
           if (done) break;
@@ -60,11 +65,13 @@ async function loadAssets(prog) {
         }
         return o.buffer;
       } catch (e) {
+        got -= n; // a failed try does not count
         if (--tries <= 0) throw e;
         await new Promise(r => setTimeout(r, 600));
       }
+    }
   };
-  const ldr = new T.GLTFLoader();
+  const ldr = (LDR.l = new T.GLTFLoader());
   ldr.register(p => {
     p.textureLoader = {
       isImageBitmapLoader: true,
@@ -105,7 +112,7 @@ async function loadAssets(prog) {
     return t;
   };
   const jobs = [
-    ...GLBS.map(n => async () => {
+    ...GLBS.filter(n => !LATE.includes(n)).map(n => async () => {
       const b = await grab(n + '.glb');
       AS.g[n] = await new Promise((ok, bad) => ldr.parse(b, '', ok, bad));
     }),
@@ -172,50 +179,116 @@ async function loadAssets(prog) {
       while (i < jobs.length) await jobs[i++]();
     })
   );
-  for (const n of GLBS)
-    AS.g[n].scene.traverse(m => {
-      if (m.isMesh) {
-        const q = m.material;
-        for (const k of ['map', 'normalMap', 'roughnessMap']) if (q[k]) q[k].anisotropy = 4;
-        if (
-          !/^(tallow|meridian|vitrine|dog|wren|vesper|ppsh|cult|arm|hold|nameless|henry|coach|plague|knight|priest|crimson|marksman|reaper|crow|snake|vulture|safe|hollow|man|woman|pim|cobb|tom|odile|ruth|clara|abel|wick|moss|gus|edda|mae|june|guns|rev38|flintlock|bolt|hands|deer|goat|camel|coyote|horse|wine_b|wild|sears|shrub|quiver|dry|sand|brass)/.test(
-            n
-          )
+  for (const n in AS.g) dressGlb(n);
+}
+// what every model gets once, when it arrives: dust, grime, glow, and leaves you can see through
+function dressGlb(n) {
+  AS.g[n].scene.traverse(m => {
+    if (m.isMesh) {
+      const q = m.material;
+      for (const k of ['map', 'normalMap', 'roughnessMap']) if (q[k]) q[k].anisotropy = 4;
+      if (
+        !/^(tallow|meridian|vitrine|dog|wren|vesper|ppsh|cult|arm|hold|nameless|henry|coach|plague|knight|priest|crimson|marksman|reaper|crow|snake|vulture|safe|hollow|man|woman|pim|cobb|tom|odile|ruth|clara|abel|wick|moss|gus|edda|mae|june|guns|rev38|flintlock|bolt|hands|deer|goat|camel|coyote|horse|wine_b|wild|sears|shrub|quiver|dry|sand|brass)/.test(
+          n
         )
-          q.grime = 0.42;
-        q.envMapIntensity = 0.8;
-        if (n === 'gate') {
-          q.emissive = new T.Color(0.5, 2.2, 2.4);
-          q.emissiveIntensity = 1.6;
-        }
-        if (n === 'saloon_kit') {
-          q.color.setScalar(/Bar|Grain/.test(q.name) ? 2.3 : 1.45);
-          q.grime = 0.5;
-        }
-        if (/chandelier.*(lamp|glass)/.test(q.name || '')) {
-          q.emissive = new T.Color(0xff9a3c);
-          q.emissiveIntensity = /lamp/.test(q.name) ? 6 : 0.7;
-        }
-        if (
-          !/^(tallow|meridian|vitrine|dog|wren|vesper|ppsh|cult|arm|hold|nameless|henry|coach|plague|knight|priest|crimson|marksman|reaper|crow|snake|vulture|safe|hollow|man|woman|pim|cobb|tom|odile|ruth|clara|guns|rev38|flintlock|hands|abel|wick|moss|gus|edda|mae|june|deer|goat|camel|coyote|horse|Lantern|wine_bottles|Cash|vintage)/.test(
-            n
-          )
-        )
-          q.dust = 0.55;
-        if (/rooibos|searsia|quiver_tree|shrub/.test(n)) {
-          q.dust = 0.25;
-          q.sway = /quiver/.test(n) ? 0.012 : 0.07;
-        }
-        if (q.transparent || q.alphaTest || q.alphaMode === 'BLEND') {
-          q.transparent = false;
-          q.alphaTest = 0.4;
-          q.side = T.DoubleSide;
-        }
-        if (q.isMeshPhysicalMaterial) {
-          q.transmission = 0;
-        }
+      )
+        q.grime = 0.42;
+      q.envMapIntensity = 0.8;
+      if (n === 'gate') {
+        q.emissive = new T.Color(0.5, 2.2, 2.4);
+        q.emissiveIntensity = 1.6;
       }
+      if (n === 'saloon_kit') {
+        q.color.setScalar(/Bar|Grain/.test(q.name) ? 2.3 : 1.45);
+        q.grime = 0.5;
+      }
+      if (/chandelier.*(lamp|glass)/.test(q.name || '')) {
+        q.emissive = new T.Color(0xff9a3c);
+        q.emissiveIntensity = /lamp/.test(q.name) ? 6 : 0.7;
+      }
+      if (
+        !/^(tallow|meridian|vitrine|dog|wren|vesper|ppsh|cult|arm|hold|nameless|henry|coach|plague|knight|priest|crimson|marksman|reaper|crow|snake|vulture|safe|hollow|man|woman|pim|cobb|tom|odile|ruth|clara|guns|rev38|flintlock|hands|abel|wick|moss|gus|edda|mae|june|deer|goat|camel|coyote|horse|Lantern|wine_bottles|Cash|vintage)/.test(
+          n
+        )
+      )
+        q.dust = 0.55;
+      if (/rooibos|searsia|quiver_tree|shrub/.test(n)) {
+        q.dust = 0.25;
+        q.sway = /quiver/.test(n) ? 0.012 : 0.07;
+      }
+      if (q.transparent || q.alphaTest || q.alphaMode === 'BLEND') {
+        q.transparent = false;
+        q.alphaTest = 0.4;
+        q.side = T.DoubleSide;
+      }
+      if (q.isMeshPhysicalMaterial) {
+        q.transmission = 0;
+      }
+    }
+  });
+}
+/* the second load. It starts when the first is in, works while the title or the game is running, and never gives up */
+async function restGrab(i) {
+  for (;;) {
+    let n = 0;
+    try {
+      const r = await fetch(PACK + '_' + i + '.bin');
+      if (!r.ok) throw Error(r.status);
+      const cs = [];
+      if (r.body && r.body.getReader)
+        for (const rd = r.body.getReader(); ;) {
+          const { done, value } = await rd.read();
+          if (done) break;
+          cs.push(value);
+          n += value.length;
+          HAUL.got += value.length;
+          HAUL.bad = false;
+        }
+      else {
+        cs.push(await r.arrayBuffer());
+        n = cs[0].byteLength;
+        HAUL.got += n;
+      }
+      const need = Math.max(...LATE.map(k => PIX[k + '.glb']).map(q => (q[0] === i ? q[1] + q[2] : 0)));
+      if (n < need) throw Error('cut short');
+      HAUL.bad = false;
+      return new Blob(cs);
+    } catch (e) {
+      HAUL.got -= n;
+      HAUL.bad = true;
+      await new Promise(f => setTimeout(f, 2500));
+    }
+  }
+}
+const restPacks = () => {
+  for (const n of LATE) {
+    const i = PIX[n + '.glb'][0];
+    PK[i] = PK[i] || restGrab(i);
+  }
+};
+// one model at a time and one picture a frame, so the game does not stumble
+async function loadRest(then) {
+  restPacks();
+  const rest = () => new Promise(f => setTimeout(f, 16));
+  for (const n of LATE) {
+    const [i, o, l] = PIX[n + '.glb'],
+      b = await (await PK[i]).slice(o, o + l).arrayBuffer();
+    const g = await new Promise((ok, bad) => LDR.l.parse(b, '', ok, bad));
+    const tx = new Set();
+    g.scene.traverse(m => {
+      if (m.isMesh) for (const k in m.material) if (m.material[k]?.isTexture) tx.add(m.material[k]);
     });
+    for (const t of tx) {
+      await rest();
+      R.initTexture(t);
+    }
+    AS.g[n] = g;
+    dressGlb(n);
+    await rest();
+  }
+  for (const i in PK) delete PK[i];
+  await then(rest);
+  HAUL.done = true;
 }
 /* props: gathered while the world is built, drawn as instances per 90 m tile */
 // the saloon kit, by name
@@ -356,6 +429,8 @@ function put(n, x, y, z, yaw = 0, s = 1, o = {}) {
 function flushProps() {
   for (const k in PLACED) {
     const p = PLACED[k];
+    // its model is still on the way. flushProps runs again when it is here
+    if (!AS.g[p.n.split('#')[0]]) continue;
     for (const [g, m] of propParts(p.n)) {
       const I = new T.InstancedMesh(g, m, p.m.length);
       p.m.forEach((q, i) => {
@@ -518,6 +593,8 @@ varying vec3 vBd;uniform float uSd;uniform vec3 uTr;float wh(vec3 p){return frac
 }
 class Person {
   constructor(kind, o = {}) {
+    // still on the way: a plain body rather than none
+    if (!AS.g[kind]) kind = 'man';
     const s = T.skClone(AS.g[kind].scene);
     this.root = s;
     this.kind = kind;

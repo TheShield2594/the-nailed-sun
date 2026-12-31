@@ -56,10 +56,27 @@
   s = await st();
   ok('drag moves the sun', s.az > a.az + 0.05 && s.el > a.el + 0.03);
   ok('sound woke', await p.evaluate(() => !!NS.TI.aw));
-  await p.click('#new');
+  // the first picture of the game can take a slow machine more than the usual 30 seconds
+  await p.click('#new', { timeout: 150000 });
   s = await st();
   ok('new game starts', s.mode === 'play' && s.h);
   ok('people put back', await p.evaluate(() => NS.TF.every(n => !n.lp && n.st === 'at') && !NS.P.q.free));
+  const sun = await p.evaluate(() => {
+    if (NS.CUT()) NS.endCut();
+    NS.updSky();
+    const to = q => {
+      const [a, e] = [q.az, q.el].map(d => (d * Math.PI) / 180);
+      return new NS.V3(Math.sin(a) * Math.cos(e), Math.sin(e), -Math.cos(a) * Math.cos(e));
+    };
+    return [
+      Math.round((NS.SUN.el * 180) / Math.PI),
+      Math.min(...NS.PUZ.map(q => to(q).angleTo(NS.SUN.dir))),
+      NS.shaded(13, NS.H(13, -54) + 1.2, -54)
+    ];
+  });
+  ok('the day starts late, near 28 degrees', Math.abs(sun[0] - 28) < 2, sun[0]);
+  ok('no shadow puzzle gives itself away at the start', sun[1] > 0.16, sun[1]);
+  ok('the first three cultists start in the light', !sun[2]);
   const bad = r.errs.filter(e => !/STEP|dress|ERR_FAILED|deprec|ReadPix/.test(e));
   ok('no errors on the page', !bad.length, bad);
   process.exit(process.exitCode || 0);
