@@ -1446,6 +1446,30 @@ function goTo(n, S, run) {
   n.run = run;
   n.sit = 0;
 }
+// heads: they look at you when you are close and in front of them, and otherwise here and there
+function lookAbout(n, dt, an, ds) {
+  const h = n.hd || (n.hd = { a: 0, b: 0, t: 0, ga: 0, gb: 0 });
+  h.t -= dt;
+  if (h.t < 0) {
+    h.t = rand(1.2, 4.5);
+    const k = n.cut ? 0.3 : 1;
+    h.ga = rand(-0.3, 0.3) * k;
+    h.gb = rand(-0.1, 0.06) * k;
+  }
+  let a = h.ga,
+    b = h.gb;
+  if (/sleep|lie/.test(an)) a = b = 0;
+  else if (ds < 6 && !P.dead) {
+    const A = angD(Math.atan2(n.p.x - P.p.x, n.p.z - P.p.z), n.yaw);
+    if (Math.abs(A) < 1.5) {
+      a = clamp(A, -0.95, 0.95) + h.ga * 0.12;
+      b = clamp(Math.atan2(cam.position.y - n.per.pos('Head', _a).y - 0.1, Math.max(0.6, ds)), -0.35, 0.35);
+    }
+  }
+  h.a = damp(h.a, a, 5, dt);
+  h.b = damp(h.b, b, 5, dt);
+  n.per.headTo(h.a, h.b);
+}
 function updTown(dt, t) {
   if (!TF.length || dt <= 0) return;
   const on = inTown(135),
@@ -1477,6 +1501,7 @@ function updTown(dt, t) {
       n.g.position.set(c.x, groundY(c.x, c.z), c.z);
       n.g.rotation.y = c.yaw;
       n.per.loco(0, dt, c.an, 0, { fem: n.fem });
+      lookAbout(n, dt, c.an, 99);
       if (!/sit|sleep|lie/.test(c.an)) {
         n.g.updateMatrixWorld(true);
         n.per.feet(n.g.position.y, dt);
@@ -1653,6 +1678,7 @@ function updTown(dt, t) {
     n.ac = (n.ac || 0) + dt;
     if (!farA || n.ac > 0.09) {
       n.per.loco(n.spd, n.ac, an, 0, { fem: n.fem, stroll: 0 });
+      if (ds < 22) lookAbout(n, n.ac, an, ds);
       if (ds < 22 && n.sy < 0.04 && !/sit|sleep|lie/.test(an)) {
         n.g.updateMatrixWorld(true);
         n.per.feet(n.p.y, n.ac);

@@ -3102,6 +3102,7 @@ if (TST)
     nextOv,
     killE,
     TF,
+    lookAbout,
     PRJ,
     KEEP,
     raise,

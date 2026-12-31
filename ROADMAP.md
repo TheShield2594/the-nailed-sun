@@ -56,7 +56,6 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 | --- | --- |
 | Rebuild the great nail, the floor by Wren's bed and the near grass | The weakest things close to the camera |
 | Lighter far versions of people, animals and big props | A person 100 m away costs the same as one beside you |
-| Blinks and small head turns | Faces are still in close-ups |
 | Weapon evolution: a +6 gun and a boss relic become something new | After gun parts |
 | Hat, coat, boots and charm as small sets | After gun parts |
 | A second playthrough with harder camps and kept guns | Later, and optional |
@@ -88,6 +87,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 
 **31 December 2026**
 - Sneaking pays: from behind a gun does double and the shovel triple, and a shovel that ends it wakes nobody. Cultists pray facing the sun, so moving it turns their backs
+- The seven townsfolk blink, look about, and turn their heads to you when you stand in front of them
 - Every key can be changed under Controls, and hints name the new key. Text comes in three sizes, HUD included
 - A cleared camp stays empty until the story takes a step. The save remembers. The procession still comes back after five minutes
 - `npm run check` finds names used before their file has loaded (`scripts/early.mjs`)
