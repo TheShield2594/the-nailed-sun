@@ -2540,6 +2540,7 @@ function frame(rdt) {
     }
     updSites(dt, TIME);
     updTown(dt, TIME);
+    updPrizes(dt);
     updHigh(dt);
     updBats(dt);
     updGates(dt);
@@ -2760,6 +2761,7 @@ const STEPS = [
       mkTob();
       fauna();
       townInit();
+      prizes();
       arenas();
       sabInit();
       boardInit();
@@ -3102,6 +3104,11 @@ if (TST)
     nextOv,
     killE,
     TF,
+    PRZ,
+    hW,
+    wY,
+    updPrizes,
+    wornK,
     lookAbout,
     farList,
     farStep,

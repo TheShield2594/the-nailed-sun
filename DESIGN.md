@@ -62,6 +62,7 @@ You see something odd, go and look, move the sun to get in or to see what is hid
 **Rewards.** They should feel earned, readable and finite.
 
 - Loot has five tiers: Worn, Fine, Blessed, Sainted, Relic. Each differs in colour, height, rings to count and sound, so colour is never the only sign.
+- Some are on show long before they can be had: a gun behind glass, a dead man's hat, a door that wants three nails. Each says plainly what it is waiting for.
 - 19 named guns, each with a rule of its own and one line about it. Never just bigger numbers.
 - An omen at each level: pick one of three. One suits how you play and says why, one usually does not, one is chance.
 - The Finds page shows outlines of what is missing. Half of a big set gives a reward and hints for the rest, so nobody needs a website to finish.

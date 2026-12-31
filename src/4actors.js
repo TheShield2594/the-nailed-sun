@@ -879,7 +879,7 @@ function explode(p, r, d, o = {}) {
   shake = Math.max(shake, clamp(1.3 - pd / 22, 0, 1));
   const pu = p.clone();
   pu.y = Math.max(pu.y, H(p.x, p.z) + 0.5);
-  if ((o.enemy || o.both) && pd < r + 0.5 && los(pu, pc)) hurtP(d * (1 - (0.6 * pd) / (r + 0.5)), p);
+  if ((o.enemy || o.both) && pd < r + 0.5 && los(pu, pc)) hurtP(d * (1 - (0.6 * pd) / (r + 0.5)), p, 1);
   if (!o.enemy)
     for (const e of [...E]) {
       const k = e.p.distanceTo(p);
@@ -934,7 +934,7 @@ function updPools(dt) {
       q.h = (q.h || 0) - dt;
       if (q.h <= 0) {
         q.h = 0.4;
-        hurtP(5, q.p);
+        hurtP(5, q.p, 1);
       }
     }
   }

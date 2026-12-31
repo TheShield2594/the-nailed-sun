@@ -42,7 +42,7 @@ The number in front of a source file is its layer:
 | `2*` | The world: buildings, rooms, places, dressing, grass, mesas, ropes, underground |
 | `3data` `3items` | Words, guns, omens, sound engine; things carried, crafting, weather |
 | `4*` | Enemies and their minds, gun handling, the four bosses |
-| `5*` | Player, loot, sun handling, quests; ghosts; animals; townsfolk and road events |
+| `5*` | Player, loot, sun handling, quests; ghosts; animals; townsfolk and road events; prizes on show in Vesper |
 | `7*` | Spoken lines, music and voice, cutscenes, the story engine, side jobs |
 | `8*` | Pack, map, jobs, pages, weapon wheel; the Finds page and omens that fit |
 | `9*` | Rooftops, siege, train, second phases of bosses |

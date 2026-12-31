@@ -154,10 +154,11 @@ function gainXP(n) {
   }
 }
 const heal = n => (P.hp = Math.min(P.max, P.hp + n));
-function hurtP(d, src) {
+function hurtP(d, src, fire) {
   if (mode !== 'play' || P.dead || (ov && ov !== 'say')) return;
   if (SUN.night > 0.5 && P.om.moon) d *= 0.7;
   d *= (P.shieldT > 0 ? 0.3 : 1) * 0.8 * (TIME - P.lastHit < 0.45 ? 0.35 : 1);
+  d *= wornK(fire);
   P.hp -= d;
   P.lastHit = TIME;
   stAdd('hurt');
