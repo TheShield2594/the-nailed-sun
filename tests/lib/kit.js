@@ -21,14 +21,26 @@ const ok = (n, v, x) => {
 };
 exports.ok = ok;
 exports.S = S;
+// gives an open page bad(), ok() and end(). kit() does it by itself; this is for a test that opens its own page
+const ends = (exports.ends = (r, n = 4) => {
+  r.bad = () =>
+    [...new Set(r.errs)]
+      .filter(e => !/STEP|dress|undefined\.|deprec|ReadPixels|ERR_FAILED/.test(e))
+      .slice(0, n);
+  r.ok = ok;
+  r.end = async () => {
+    const x = r.bad();
+    ok('no errors on the page', !x.length, x.length ? x : undefined);
+    await r.b.close();
+    process.exit(failed ? 1 : 0);
+  };
+  return r;
+});
 exports.kit = async (o = {}) => {
   const r = await require('./browser').open({ h: 'lowtest2', vp: o.vp || { width: 1000, height: 562 } });
-  const { p, errs } = r;
+  ends(r, o.n);
+  const { p } = r;
   p.on('pageerror', e => console.log('PE', e.message.slice(0, 300)));
-  r.bad = () =>
-    [...new Set(errs)]
-      .filter(e => !/STEP|dress|undefined\.|deprec|ReadPixels|ERR_FAILED/.test(e))
-      .slice(0, o.n || 4);
   if (!(await p.evaluate(() => !!window.NS && NS.mode))) {
     console.log(r.bad(), await p.evaluate(() => document.getElementById('lt').textContent));
     process.exit();
@@ -105,13 +117,6 @@ exports.kit = async (o = {}) => {
     }
     await p.screenshot({ path: S + n + '.png', timeout: 150000 });
     if (o.t) console.log(n, Date.now() - t);
-  };
-  r.ok = ok;
-  r.end = async () => {
-    const x = r.bad();
-    ok('no errors on the page', !x.length, x.length ? x : undefined);
-    await r.b.close();
-    process.exit(failed ? 1 : 0);
   };
   return r;
 };

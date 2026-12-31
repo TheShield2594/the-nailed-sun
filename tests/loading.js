@@ -3,7 +3,7 @@ const fs = require('fs'),
   path = require('path');
 (async () => {
   const { open, DIST } = require('./lib/browser'),
-    { ok } = require('./lib/kit');
+    { ends } = require('./lib/kit');
   const late = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/late.json'), 'utf8')),
     html = fs.readFileSync(DIST + 'index.html', 'utf8'),
     packs = [...new Set(late.map(n => +new RegExp(`"${n}\\.glb":\\[(\\d+)`).exec(html)[1]))];
@@ -12,7 +12,7 @@ const fs = require('fs'),
     tries = 0;
   const shut = () => (gate = new Promise(f => (release = f)));
   shut();
-  const { b, p, errs } = await open({
+  const r = await open({
     early: 1,
     vp: { width: 320, height: 180 },
     before: p =>
@@ -23,10 +23,13 @@ const fs = require('fs'),
         return r.fulfill({ path: path.join(DIST, new URL(r.request().url()).pathname) });
       })
   });
+  const { p, ok, end } = ends(r);
   const run = f => p.evaluate(f),
     quiet = () =>
       run(() => {
-        NS.R.render = () => {};
+        // nothing is drawn, except the look from above that finds out what shades the ground
+        const draw = NS.R.render.bind(NS.R);
+        NS.R.render = (s, c) => c.isOrthographicCamera && s === NS.scene && draw(s, c);
         // drawn for frames nobody sees, the HUD piles up and slows everything after it
         document.getElementById('hud').remove();
         window.S = (n, f) => {
@@ -125,7 +128,8 @@ const fs = require('fs'),
     let up = 0,
       down = 0;
     for (let i = 0; i < a.length; i += 4) {
-      if (a[i] > sky0[i] + 0.05) up++;
+      // an empty picture reads as 0, so only what stands above that counts
+      if (a[i] > sky0[i] + 0.05 && a[i] > 0.5) up++;
       if (a[i] < sky0[i] - 0.05) down++;
     }
     return [up, down];
@@ -164,8 +168,5 @@ const fs = require('fs'),
   const back = await run(() => [NS.mode, NS.P.p.x, document.getElementById('load').hidden]);
   ok('and then opens the saved game', back[0] === 'play' && Math.abs(back[1] - x) < 1 && back[2], [back, x]);
 
-  const bad = errs.filter(e => !/STEP|dress|undefined\.|deprec|ReadPixels|ERR_FAILED/.test(e));
-  ok('no errors on the page', !bad.length, bad.slice(0, 3));
-  await b.close();
-  process.exit(process.exitCode || 0);
+  await end();
 })();
