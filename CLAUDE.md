@@ -45,7 +45,7 @@ The number in front of a source file is its layer:
 | `5*` | Player, loot, sun handling, quests; ghosts; animals; townsfolk and road events; prizes on show in Vesper |
 | `7*` | Spoken lines, music and voice, cutscenes, the story engine, side jobs |
 | `8*` | Pack, map, jobs, pages, weapon wheel; the Finds page and omens that fit |
-| `9*` | Rooftops, siege, train, second phases of bosses |
+| `9*` | Rooftops, siege, train, second phases of bosses, the water tower that falls |
 | `6title` `6main` | Front page; overlays, saves, input, movement, HUD, main loop. Loaded last |
 
 ## The one big rule: all files share one scope

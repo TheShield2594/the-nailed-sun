@@ -22,6 +22,7 @@ const FULL = [
     'sneak',
     'shadow',
     'prizes',
+    'tower',
     'places',
     'underground'
   ],

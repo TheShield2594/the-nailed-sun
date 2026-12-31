@@ -344,6 +344,8 @@ class Batch {
   }
 }
 const _cy = {};
+// the railway water tower, see 9tower
+const TWR = { col: [] };
 function cylG(a, b, h, s = 12, open = false) {
   const k = [a, b, h, s, open].join();
   return _cy[k] || (_cy[k] = new T.CylinderGeometry(a, b, h, s, 1, open));
@@ -1968,11 +1970,15 @@ function outer(wagon) {
         }
       })
     );
-    B.cyl('wood', 2, 2.1, 3.4, -15, 5.4, 14, 0x8a6a4c, { seg: 22, col: 1 });
-    for (const x of [-1, 1])
-      for (const z of [-1, 1])
-        B.box('wood', 0.28, 3.7, 0.28, -15 + x * 1.4, 1.85, 14 + z * 1.4, 0x7a5a40, {});
-    B.geo('wood', new T.ConeGeometry(2.4, 1.2, 22), -15, 7.7, 14, 0x5d4a40);
+    // the water tower is made of pieces, in 9tower: here only what is solid, the tank first and then the legs
+    TWR.col.push(B.col(-15, 5.4, 14, 1.75, 1.7, 1.75, { wood: true }));
+    for (const [x, z] of [
+      [1, 1],
+      [1, -1],
+      [-1, -1],
+      [-1, 1]
+    ])
+      TWR.col.push(B.col(-15 + x * 1.4, 1.85, 14 + z * 1.4, 0.14, 1.85, 0.14, { wood: true }));
     for (const [x, z] of [
       [9, 8],
       [10, 9],

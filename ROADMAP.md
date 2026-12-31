@@ -27,7 +27,6 @@ Nobody else can do these. The first one decides the order of everything under "N
 The read-out says whether speed must come first after all.
 
 1. **A deeper mine: push your luck.** Each level pays more. Dying loses what you have not carried out. Show plainly what is at stake, and always leave a way to walk out.
-2. **One building that falls down:** the railway water tower, in separate pieces that hold each other up. Take the legs away and it comes down. Enemies must find their way around the wreck. Only if it is fun does another building follow.
 
 ## The wagon road
 
@@ -85,6 +84,8 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 
 **31 December 2026**
 - Sneaking pays: from behind a gun does double and the shovel triple, and a shovel that ends it wakes nobody. Cultists pray facing the sun, so moving it turns their backs
+- The railway water tower comes down: four legs, each can be shot, struck or blown up. One gone and it leans, two and it falls on whoever is there, Tallow included. Whether another building should follow is for Brandon to say
+- Enemies plan their way round walls again: a line exactly north, south, east or west went through everything
 - Three rewards are on show in Vesper from the first hour: the sheriff's shotgun behind glass, Tallow's good hat on a peg at the Last Call, and your own iron cupboard with three nail holes. The hide duster now really takes off its 15%
 - Dragging the sun costs less than half: the wide shadow is drawn from coarse shapes, without what is too small to show (7.1 million triangles to 3.0 in the middle of town)
 - The seven townsfolk blink, look about, and turn their heads to you when you stand in front of them

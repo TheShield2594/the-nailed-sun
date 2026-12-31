@@ -248,6 +248,7 @@ function respawn() {
   BOSS = null;
   clearHaz();
   resetArena();
+  towerUp();
   PR.forEach(q => scene.remove(q.m));
   PR.length = 0;
   POOLS.length = 0;
@@ -1117,7 +1118,7 @@ function dig() {
         breakCry(c);
         hit = loud = true;
       }
-    if (bkSwing(P.p.x, P.p.z, f)) hit = loud = true;
+    if (bkSwing(P.p.x, P.p.z, f) || twSwing(P.p.x, P.p.z, f)) hit = loud = true;
     if (hit) {
       if (loud) SFX.clang();
       shake = Math.max(shake, 0.2);

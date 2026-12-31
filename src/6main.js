@@ -2541,6 +2541,7 @@ function frame(rdt) {
     updSites(dt, TIME);
     updTown(dt, TIME);
     updPrizes(dt);
+    updTower(dt);
     updHigh(dt);
     updBats(dt);
     updGates(dt);
@@ -3105,6 +3106,11 @@ if (TST)
     killE,
     TF,
     PRZ,
+    TWR,
+    WTK_: () => WTK,
+    legHit,
+    towerUp,
+    updTower,
     hW,
     wY,
     updPrizes,
