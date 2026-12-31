@@ -314,6 +314,7 @@
   });
   await p.reload();
   await p.waitForFunction(() => !document.getElementById('title').hidden, null, { timeout: 60000 });
+  await require('./lib/browser').all(p);
   await L('reload', () => {
     const c = !document.querySelector('#cont').hidden;
     document.querySelector('#cont').click();

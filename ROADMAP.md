@@ -24,13 +24,12 @@ Nobody else can do these. The first one decides the order of everything under "N
 
 ## Next
 
-The read-out picks the order. If dragging the sun is slow, start with 1. If it is already smooth, start with 3.
+The read-out picks the order. If dragging the sun is slow, start with 1. If it is already smooth, start with 2.
 
 1. **Make dragging the sun cheap.** It redraws the wide shadow every third frame, up to 8.5 million extra triangles when last measured. Use simple shapes in that shadow and leave small things out. Files: `1core`, `0assets`. Check: `tests/look/cost.js`, and the four sun puzzles in `story`.
-2. **Load less before the title.** 109 MB has to arrive first, and about a third belongs to bosses and places nobody can reach in the first minutes. Load the graveyard and town, then the rest during play. Risk: a boss arriving before his model.
-3. **A deeper mine: push your luck.** Each level pays more. Dying loses what you have not carried out. Show plainly what is at stake, and always leave a way to walk out.
-4. **Show rewards early.** A sealed door, a relic behind glass, a boss's hat on display, all seen long before they can be had.
-5. **One building that falls down:** the railway water tower, in separate pieces that hold each other up. Take the legs away and it comes down. Enemies must find their way around the wreck. Only if it is fun does another building follow.
+2. **A deeper mine: push your luck.** Each level pays more. Dying loses what you have not carried out. Show plainly what is at stake, and always leave a way to walk out.
+3. **Show rewards early.** A sealed door, a relic behind glass, a boss's hat on display, all seen long before they can be had.
+4. **One building that falls down:** the railway water tower, in separate pieces that hold each other up. Take the legs away and it comes down. Enemies must find their way around the wreck. Only if it is fun does another building follow.
 
 ## The wagon road
 
@@ -91,6 +90,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 ## Done
 
 **31 December 2026**
+- 78 MB before the title instead of 109. Bosses, elites, ghosts and far places (28 MB) arrive while the title or the first minutes run. No boss or elite camp appears before its models, and the game waits if you outrun them
 - The plain cultist from 24,500 to 13,900 triangles, on the same bones (`tools/models/thin.py`)
 - The sun rests at 28 degrees instead of 44, so the day starts with long shadows. It also hangs 8 degrees further round, or the steeple's secret would have sparkled before anybody touched the sun. Games already saved keep the sun where it was
 - The four ground textures of unknown origin replaced with CC0 ones from Poly Haven (`tools/models/ground.py`). The old ones are still in the git history

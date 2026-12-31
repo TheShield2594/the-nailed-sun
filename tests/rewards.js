@@ -229,6 +229,7 @@
   await p.waitForFunction(() => window.NS && !document.getElementById('title').hidden, null, {
     timeout: 100000
   });
+  await require('./lib/browser').all(p);
   const ld = await p.evaluate(() => {
     document.querySelector('#cont').click();
     const N = NS,

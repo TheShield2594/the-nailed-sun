@@ -1113,7 +1113,8 @@ function draw() {
   cam.projectionMatrixInverse.copy(I0);
 }
 // one look straight down on the finished world: roofs in r, ground in g
-function bakeSky() {
+// spots: [x, z, radius]. Bakes only those places again, for things that arrived after the first bake
+function bakeSky(spots) {
   const n = LOWQ ? 512 : 2048,
     rt = new T.WebGLRenderTarget(n, n, {
       type: T.FloatType,
@@ -1158,6 +1159,29 @@ p=modelMatrix*p;y=p.y;gl_Position=projectionMatrix*viewMatrix*p;}`,
   R.shadowMap.enabled = e;
   scene.overrideMaterial = null;
   hid.forEach(o => (o.visible = true));
+  if (spots) {
+    const at = v => clamp(Math.floor(((v + 380) / 760) * n), 0, n - 1),
+      hf = GU.gSky.value.image.data;
+    for (const [x, z, r] of spots) {
+      const i0 = at(x - r),
+        j0 = at(z - r),
+        w = at(x + r) - i0 + 1,
+        h = at(z + r) - j0 + 1,
+        q = new Float32Array(w * h * 4);
+      R.readRenderTargetPixels(rt, n - i0 - w, j0, w, h, q);
+      for (let j = 0; j < h; j++)
+        for (let i = 0; i < w; i++) {
+          const k = ((j0 + j) * n + i0 + i) * 4;
+          SKT.a[k] = q[(j * w + w - 1 - i) * 4];
+          hf[k] = T.DataUtils.toHalfFloat(SKT.a[k]);
+        }
+    }
+    rt.dispose();
+    m.dispose();
+    GU.gSky.value.needsUpdate = true;
+    R.setRenderTarget(null);
+    return;
+  }
   const px = new Float32Array(n * n * 4);
   R.readRenderTargetPixels(rt, 0, 0, n, n, px);
   rt.dispose();

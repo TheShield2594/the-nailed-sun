@@ -365,6 +365,8 @@ function tiGo(s) {
   if (!s) TI.k = 'grave';
   $('title').classList.add('out');
   const f = () => {
+    // a saved game may be anywhere
+    if (s && !HAUL.done) return restHold(f);
     begin(s);
     if (s) P.black = 1.3;
   };

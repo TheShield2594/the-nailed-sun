@@ -10,22 +10,36 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...p) => path.join(ROOT, ...p);
 const checkOnly = process.argv.includes('--check');
-const PACKS = 5; // how many files the models, textures and sounds are split into
+const PACKS = 4; // how many files are loaded before the title
+const PACKS2 = 2; // and after it: the models named in late.json
 const fail = m => {
   console.error('\nBuild stopped: ' + m);
   process.exit(1);
 };
 
 /* ---------- models, textures and sound effects: everything in assets/game, packed ---------- */
+const LATE = JSON.parse(fs.readFileSync(at('scripts/late.json'), 'utf8'));
 function packAssets() {
+  const named = new Set(
+    /GLBS =\s*'([^']*)'/.exec(fs.readFileSync(at('src/0assets.js'), 'utf8'))[1].split(' ')
+  );
+  for (const n of LATE)
+    if (!named.has(n)) fail(`scripts/late.json names ${n}, which is not in GLBS in src/0assets.js`);
+  for (const n of named)
+    if (!fs.existsSync(at('assets/game', n + '.glb'))) fail(`assets/game/${n}.glb is missing`);
+  const late = f => LATE.includes(f.slice(0, -4)) && f.endsWith('.glb');
   const files = fs
     .readdirSync(at('assets/game'))
+    // a model the code never asks for stays at home
+    .filter(f => !f.endsWith('.glb') || named.has(f.slice(0, -4)))
     .filter(f => /\.(glb|webp|mp3|ogg|dat)$/.test(f))
     .map(f => ({ f, n: fs.statSync(at('assets/game', f)).size }))
     .sort((a, b) => b.n - a.n || (a.f < b.f ? -1 : 1));
-  const packs = Array.from({ length: PACKS }, () => ({ list: [], size: 0 }));
+  const packs = Array.from({ length: PACKS + PACKS2 }, () => ({ list: [], size: 0 }));
   for (const q of files) {
-    const p = packs.reduce((a, b) => (b.size < a.size ? b : a));
+    const p = (late(q.f) ? packs.slice(PACKS) : packs.slice(0, PACKS)).reduce((a, b) =>
+      b.size < a.size ? b : a
+    );
     p.list.push(q);
     p.size += q.n;
   }
@@ -37,7 +51,8 @@ function packAssets() {
       o += q.n;
     }
   });
-  const total = packs.reduce((a, p) => a + p.size, 0);
+  const sum = l => l.reduce((a, p) => a + p.size, 0),
+    total = [sum(packs.slice(0, PACKS)), sum(packs.slice(PACKS))];
   if (checkOnly) return { index, total, name: 'check' };
   // the name comes from the content, so a browser never mixes an old pack with a new index
   const bufs = packs.map(p => Buffer.concat(p.list.map(q => fs.readFileSync(at('assets/game', q.f)))));
@@ -122,7 +137,8 @@ const code = order.map(n => {
   if (n === '0assets') {
     s = swap(s, 'PIX = {}', 'PIX = ' + JSON.stringify(A.index));
     s = swap(s, "PACK = ''", `PACK = '${A.name}'`);
-    s = swap(s, 'PACKSIZE = 0', 'PACKSIZE = ' + A.total);
+    s = swap(s, 'PACKSIZE = [0, 0]', 'PACKSIZE = ' + JSON.stringify(A.total));
+    s = swap(s, 'LATE = []', 'LATE = ' + JSON.stringify(LATE));
   }
   return s;
 });
@@ -180,5 +196,5 @@ fs.copyFileSync(at('src/vendor.js'), at('dist/vendor.js'));
 fs.copyFileSync(at('assets/licenses.txt'), at('dist/licenses.txt'));
 const mb = fs.readdirSync(at('dist')).reduce((a, f) => a + fs.statSync(at('dist', f)).size, 0) / 1e6;
 console.log(
-  `Built dist/: ${order.length} files of code, ${Object.keys(A.index).length} assets, ${mb.toFixed(0)} MB.`
+  `Built dist/: ${order.length} files of code, ${Object.keys(A.index).length} assets, ${mb.toFixed(0)} MB. ${(A.total[0] / 1e6).toFixed(0)} MB before the title, ${(A.total[1] / 1e6).toFixed(0)} MB after.`
 );

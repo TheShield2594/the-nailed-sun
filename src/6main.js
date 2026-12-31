@@ -2469,6 +2469,11 @@ function frame(rdt) {
   pad(rdt);
   wheelStep(rdt);
   const stop = ov && ov !== 'say' && ov !== 'cut' && mode === 'play';
+  if (!HAUL.done && mode === 'play' && !stop && restNeed()) restHold();
+  if (HAUL.held && mode === 'play') {
+    inp.mx = inp.my = 0;
+    return;
+  }
   SLOWT = Math.max(0, SLOWT - rdt);
   slow = damp(slow, SUN.held ? 0.28 : WH.on ? 0.12 : SLOWT > 0 ? 0.3 : 1, 10, rdt);
   const dt = stop ? 0 : rdt * (P.dead ? 0.35 : slow);
@@ -2722,7 +2727,6 @@ const STEPS = [
   [
     'Waking the dead',
     () => {
-      ghosts();
       mkMe();
       mkTob();
       fauna();
@@ -2796,6 +2800,10 @@ function boot(hot) {
     $('cont').hidden = !HASSAVE;
     tiOpen();
     requestAnimationFrame(tick);
+    loadRest(restIn).catch(e => {
+      HAUL.bad = true;
+      console.error('LOAD', (e && e.message) || String(e));
+    });
   };
   const f = document.fonts;
   const L = loadAssets(k => {
@@ -2814,11 +2822,57 @@ function boot(hot) {
     ]).catch(() => {})
   ]).then(
     () => {
+      restPacks();
       loadSound();
       go();
     },
     () => {}
   );
+}
+// the second load has arrived: put its things into the world
+async function restIn(rest) {
+  ghosts();
+  await rest();
+  const at = [];
+  for (const k in PLACED)
+    for (const { elements: e } of PLACED[k].m)
+      if (e[12] < 600) at.push([e[12], e[14], /ship/.test(k) ? 40 : 10]);
+  flushProps();
+  UGL = null;
+  hideUp();
+  await rest();
+  bakeSky(at);
+  farKey = null;
+  await rest();
+  freeCPU();
+}
+// too far for what has arrived: anywhere outside Vesper, or a story that has moved on
+const restNeed = () =>
+  !!UG || P.stage >= 3 || P.nails > 0 || SUN.night > 0.3 || Math.hypot(P.p.x, P.p.z) > 150;
+// the loading screen again. Shows until everything is in, then calls whoever is waiting
+function restHold(then) {
+  if (then) HAUL.then.push(then);
+  if (HAUL.held) return;
+  HAUL.held = true;
+  const l = $('load');
+  const f = () => {
+    if (HAUL.done) {
+      clearInterval(t);
+      l.hidden = true;
+      HAUL.held = false;
+      HAUL.then.splice(0).forEach(g => g());
+      return;
+    }
+    const k = Math.min(0.99, HAUL.got / PACKSIZE[1]);
+    l.classList.remove('done');
+    l.hidden = false;
+    $('lt').textContent = HAUL.bad
+      ? 'The rest of the scenery is late. Check your connection. It keeps trying.'
+      : 'Hauling in the rest of the scenery, ' + Math.round(k * 100) + '%';
+    ldShow(k);
+  };
+  const t = setInterval(f, 150);
+  f();
 }
 function begin(s) {
   initAudio();
@@ -3151,6 +3205,7 @@ if (TST)
     P,
     SUN,
     SUN0,
+    HAUL,
     E,
     GR,
     NAILS,

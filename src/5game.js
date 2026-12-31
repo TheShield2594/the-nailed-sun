@@ -1865,7 +1865,8 @@ function updGroups(dt) {
         !(g.boss && P['k_' + g.ts[0]]) &&
         !(g.once && P['o_' + g.id]) &&
         (!g.need || g.need()) &&
-        E.length < 26
+        E.length < 26 &&
+        (HAUL.done || !(g.boss || g.el))
       ) {
         g.up = true;
         g.left = 0;
