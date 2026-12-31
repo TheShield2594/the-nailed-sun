@@ -1395,10 +1395,11 @@ function rayCol(ox, oy, oz, dx, dy, dz, max, flag) {
     j = Math.floor(oz / CELL);
   const sx = dx > 0 ? 1 : -1,
     sz = dz > 0 ? 1 : -1,
-    tdx = Math.abs(CELL / (dx || 1e-9)),
-    tdz = Math.abs(CELL / (dz || 1e-9));
-  let tx = ((dx > 0 ? (i + 1) * CELL : i * CELL) - ox) / (dx || 1e-9),
-    tz = ((dz > 0 ? (j + 1) * CELL : j * CELL) - oz) / (dz || 1e-9),
+    // a ray straight along one axis never reaches the next line of the other
+    tdx = dx ? Math.abs(CELL / dx) : Infinity,
+    tdz = dz ? Math.abs(CELL / dz) : Infinity;
+  let tx = dx ? ((dx > 0 ? (i + 1) * CELL : i * CELL) - ox) / dx : Infinity,
+    tz = dz ? ((dz > 0 ? (j + 1) * CELL : j * CELL) - oz) / dz : Infinity,
     te = 0,
     best = max;
   HIT.c = null;

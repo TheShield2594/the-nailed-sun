@@ -993,7 +993,8 @@ function clearW(ax, az, bx, bz, w = 0) {
     y = Math.max(ya, yb) + 0.95;
   if (Math.abs(ya - yb) > l * 1.05) return false;
   if (!w) return rayCol(ax, y, az, ux, 0, uz, l, 'so') < 0;
-  for (const s of [-w, w]) if (rayCol(ax - uz * s, y, az + ux * s, ux, 0, uz, l, 'so') >= 0) return false;
+  // the middle as well: a shoulder that starts inside a wall does not feel it
+  for (const s of [0, -w, w]) if (rayCol(ax - uz * s, y, az + ux * s, ux, 0, uz, l, 'so') >= 0) return false;
   return true;
 }
 function route(x0, z0, x1, z1) {
