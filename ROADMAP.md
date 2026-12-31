@@ -19,7 +19,6 @@ Nobody else can do these. The first one decides the order of everything under "N
 - [ ] **Listen.** 82 new sound takes went in without anybody hearing them. What is too loud, wrong, or missing? Try a fight in the street, a gunshot from indoors, and the mine.
 - [ ] **Play the first hour** and say what felt slow, unclear or unfair. No test can judge that.
 - [ ] **Try a phone and Safari.** Neither has ever been tested.
-- [ ] **Where did the ground textures come from?** Four of them ("Materials_Ground_Dirt_01") have no known author or licence. Until that is known, or they are replaced, the repository should stay private.
 - [ ] **Decide: may Wren live?** The plan has a third, hidden ending for people who dig for the truth. Recommended: yes.
 - [ ] **Decide: how long should it be?** Recommended: three to five good hours, not more.
 
@@ -94,6 +93,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 ## Done
 
 **31 December 2026**
+- The four ground textures of unknown origin replaced with CC0 ones from Poly Haven (`tools/models/ground.py`). The old ones are still in the git history
 - Finds page, loot beams with rings, a named nemesis on the map who survives a reload, near misses, omens that fit how you play
 - Fixed: boss guns, boss pages and named guns were lost for good if you reloaded before picking them up
 - Fixed: cultists chasing you walked off the sides of bridges

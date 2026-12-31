@@ -15,7 +15,7 @@ Then open http://localhost:8123. Saved games live in the browser, so a save from
 
 ## Put this folder on GitHub
 
-Make the repository **private** for now. Some models are for non-commercial use only, and the source of four ground textures is unknown (see `ROADMAP.md`).
+Make the repository **private** for now. Some models are for non-commercial use only (see `assets/licenses.txt`).
 
 The upload button on the GitHub website takes 100 files at a time and this project has about 900, so use one of these instead:
 

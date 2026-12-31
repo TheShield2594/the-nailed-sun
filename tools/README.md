@@ -9,6 +9,7 @@ python3 tools/models/figure.py tallow 1.72 20000 0 0.95     a person onto the ga
 python3 tools/models/animal.py dog 1 9000 dog               a four-legged animal
 python3 tools/models/prop.py wcrane 5 0 9000 1024           something that does not move
 python3 tools/models/shrink.py 1024 512 tallow.glb          cap the textures
+python3 tools/models/ground.py FOLDER                       the four ground textures, from Poly Haven scans
 ```
 
 Then copy the `.glb` into `assets/game/`. The numbers for `figure.py` are examples; the exact ones used for each person were not written down. Compare with `node tests/look/person.js NAME out`.

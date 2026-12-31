@@ -117,7 +117,7 @@ People have games in progress. The save is `localStorage['nailed-sun-1']`, with 
 
 `assets/licenses.txt` ships with the game and the Credits page repeats it. Add every new asset to both (`CREDITS` in `6main.js`).
 
-**Not settled:** the .38 revolver, the horse and the rattlesnake are for non-commercial use only, and nobody knows where the four ground textures came from. Until those are replaced, keep the repository private and the game free. Do not add characters or designs that belong to somebody else.
+**Not settled:** the .38 revolver, the horse and the rattlesnake are for non-commercial use only. Until those are replaced, keep the repository private and the game free. Four older ground textures of unknown origin were replaced on 31 December 2026, but they are still in the git history. Do not add characters or designs that belong to somebody else.
 
 ## The copy on claude.ai
 
