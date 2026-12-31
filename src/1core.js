@@ -454,11 +454,14 @@ farL.shadow.bias = -0.0008;
 const hemi = new T.HemisphereLight(0xffffff, 0xc08050, 0.25);
 scene.add(hemi);
 /* ---------- sun state ---------- */
+// where it hangs when nobody has touched it: late afternoon, long shadows. Keep this more than 0.16 radians from
+// every answer in PUZ (5game.js), or the steeple's secret sparkles before anybody has moved the sun
+const SUN0 = { az: 188 * D2R, el: 28 * D2R };
 const SUN = {
-  az: 196 * D2R,
-  el: 44 * D2R,
-  taz: 196 * D2R,
-  tel: 44 * D2R,
+  az: SUN0.az,
+  el: SUN0.el,
+  taz: SUN0.az,
+  tel: SUN0.el,
   dir: new V3(),
   light: new V3(0, 1, 0),
   night: 0,

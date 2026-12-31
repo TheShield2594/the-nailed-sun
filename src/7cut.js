@@ -346,7 +346,8 @@ function cutIntro(then) {
     {
       mus: 'title',
       then: () => {
-        sunNow(196, 44);
+        SUN.az = SUN.taz = SUN0.az;
+        SUN.el = SUN.tel = SUN0.el;
         P.black = 2.2;
         big('You were buried face up', 'so as not to miss the view');
         SFX.bell(0.8);

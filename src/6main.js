@@ -2824,8 +2824,8 @@ function begin(s) {
   initAudio();
   if (SFX.master) SFX.master.gain.value = vol;
   tiEnd();
-  SUN.az = SUN.taz = 196 * D2R;
-  SUN.el = SUN.tel = 44 * D2R;
+  SUN.az = SUN.taz = SUN0.az;
+  SUN.el = SUN.tel = SUN0.el;
   P.p.set(30, H(30, -61.6) + 0.1, -61.6);
   P.time = 0;
   if (s) {
@@ -3150,6 +3150,7 @@ if (TST)
     hud,
     P,
     SUN,
+    SUN0,
     E,
     GR,
     NAILS,

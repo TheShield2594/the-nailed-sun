@@ -56,7 +56,6 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 | What | Why |
 | --- | --- |
 | Reward sneaking: extra damage from behind, a quiet shovel | Hiding works but gains nothing |
-| Rest the sun near 28 degrees instead of 44 | It is late afternoon, but the shadows are short |
 | Rebuild the great nail, the floor by Wren's bed and the near grass | The weakest things close to the camera |
 | Lighter far versions of people, animals and big props | A person 100 m away costs the same as one beside you |
 | Camps refill after story steps, not after seven minutes | A cleared camp should mean something |
@@ -93,6 +92,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 ## Done
 
 **31 December 2026**
+- The sun rests at 28 degrees instead of 44, so the day starts with long shadows. It also hangs 8 degrees further round, or the steeple's secret would have sparkled before anybody touched the sun. Games already saved keep the sun where it was
 - The four ground textures of unknown origin replaced with CC0 ones from Poly Haven (`tools/models/ground.py`). The old ones are still in the git history
 - Finds page, loot beams with rings, a named nemesis on the map who survives a reload, near misses, omens that fit how you play
 - Fixed: boss guns, boss pages and named guns were lost for good if you reloaded before picking them up

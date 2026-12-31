@@ -189,7 +189,7 @@ function respawn() {
   SEALS.length = 0;
   if (SUN.lock && !SG_) {
     SUN.lock = false;
-    SUN.tel = 45 * D2R;
+    SUN.tel = SUN0.el;
   }
   BOSS = null;
   clearHaz();
@@ -1909,7 +1909,7 @@ function updGroups(dt) {
       g.left = 0;
       if (SUN.lock) {
         SUN.lock = false;
-        SUN.tel = 45 * D2R;
+        SUN.tel = SUN0.el;
         for (const s of SEALS) scene.remove(s.m);
         SEALS.length = 0;
       }
