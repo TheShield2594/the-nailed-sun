@@ -287,6 +287,13 @@ function mainStep() {
   return { c: 'Wren', t: 'Go to Wren', at: [SITES.spire.x, SITES.spire.z + 6.6] };
 }
 function goal() {
+  if (P.dp && DP.on)
+    return [
+      P.dp.c ? 'Take it back up, or go deeper' : 'Dig out the seams, and get back to the cage',
+      null,
+      'Floor ' + P.dp.n + ' under the Lucky Thursday',
+      { sub: P.dp.c ? 'Not yours yet: ' + dpList(P.dp) : 'If you die here, what you dug stays here' }
+    ];
   if (P.trk !== 'main' && msOn(P.trk)) {
     const m = P.ms[P.trk],
       M = MS[P.trk],

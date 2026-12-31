@@ -23,6 +23,22 @@ const MSEG = [
   [27, -62, 31, -54, 5.6, 4.6],
   [31, -50, 20, -30, 2.1, 2.8]
 ];
+// the two halls under the mine, see 9deep
+const DSEG = [
+  [100, -11, 100, -28, 3.2, 3.6],
+  [92, -37, 108, -42, 10, 7],
+  [84, -44, 79, -55, 3.6, 3.6],
+  [115, -44, 121, -55, 3.6, 3.6],
+  [79, -56, 121, -56, 2.9, 3.2],
+  [165, -11, 165, -24, 3.2, 3.6],
+  [165, -23, 156, -33, 2.8, 3.2],
+  [165, -23, 176, -36, 2.8, 3.2],
+  [155, -34, 151, -36, 7, 5.4],
+  [176, -38, 179, -44, 7, 5.4],
+  [154, -38, 161, -56, 2.8, 3.2],
+  [177, -44, 170, -56, 2.8, 3.2],
+  [161, -58, 170, -60, 8, 6.4]
+];
 const MCOL = [
   [-9, -72, 1],
   [4, -63, 1.2],
@@ -38,7 +54,7 @@ function caveD(x, y, z) {
   const X = x - MX,
     fy = y - ugFloor(x, z);
   let m = -99;
-  for (const s of MSEG) {
+  for (const s of X > 60 ? DSEG : MSEG) {
     const dx = s[2] - s[0],
       dz = s[3] - s[1],
       t = clamp(((X - s[0]) * dx + (z - s[1]) * dz) / (dx * dx + dz * dz), 0, 1),
@@ -161,12 +177,8 @@ function crystal(x, y, z, s = 1, r = 11) {
   return c;
 }
 /* smooth caves: surface nets over the shape above */
-function caveMesh() {
+function caveMesh(x0 = -34, x1 = 42, z0 = -89, z1 = 9) {
   const S = 0.62,
-    x0 = -34,
-    x1 = 42,
-    z0 = -89,
-    z1 = 9,
     y0 = -7,
     y1 = 7.5,
     nx = Math.ceil((x1 - x0) / S),
@@ -249,30 +261,34 @@ function caveMesh() {
   G.setAttribute('color', new T.Float32BufferAttribute(c, 3));
   G.setAttribute('uv', new T.Float32BufferAttribute(new Float32Array((p.length / 3) * 2), 2));
   G.setIndex(ix);
-  const m = (MAT.cave = new T.MeshStandardMaterial({
-    map: AS.t.cliff.map,
-    normalMap: AS.t.cliff.nor,
-    vertexColors: true,
-    roughness: 0.95,
-    envMapIntensity: 0.5,
-    side: T.DoubleSide
-  }));
-  m.onBeforeCompile = q => {
-    T.GHOOK.call(m, q);
-    q.vertexShader = q.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW,vWn;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vWn=normal;');
-    q.fragmentShader = q.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vW,vWn;')
-      .replace(
-        '#include <map_fragment>',
-        'vec3 tw=pow(abs(normalize(vWn)),vec3(4.));tw/=tw.x+tw.y+tw.z;vec3 qq=vW*.23;diffuseColor.rgb*=(texture2D(map,qq.zy).rgb*tw.x+texture2D(map,qq.xz).rgb*tw.y+texture2D(map,qq.xy).rgb*tw.z)*1.05;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),.45);'
-      )
-      .replace(
-        '#include <normal_fragment_maps>',
-        '{vec3 Ng=normalize(vWn);vec3 nx=texture2D(normalMap,qq.zy).xyz*2.-1.,ny=texture2D(normalMap,qq.xz).xyz*2.-1.,nz=texture2D(normalMap,qq.xy).xyz*2.-1.;vec3 wn=normalize(Ng+1.3*(vec3(0.,nx.y,nx.x)*tw.x+vec3(ny.x,0.,ny.y)*tw.y+vec3(nz.xy,0.)*tw.z));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}'
-      );
-  };
+  const old = MAT.cave,
+    m = (MAT.cave =
+      old ||
+      new T.MeshStandardMaterial({
+        map: AS.t.cliff.map,
+        normalMap: AS.t.cliff.nor,
+        vertexColors: true,
+        roughness: 0.95,
+        envMapIntensity: 0.5,
+        side: T.DoubleSide
+      }));
+  if (!old)
+    m.onBeforeCompile = q => {
+      T.GHOOK.call(m, q);
+      q.vertexShader = q.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vW,vWn;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW=position;vWn=normal;');
+      q.fragmentShader = q.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vW,vWn;')
+        .replace(
+          '#include <map_fragment>',
+          'vec3 tw=pow(abs(normalize(vWn)),vec3(4.));tw/=tw.x+tw.y+tw.z;vec3 qq=vW*.23;diffuseColor.rgb*=(texture2D(map,qq.zy).rgb*tw.x+texture2D(map,qq.xz).rgb*tw.y+texture2D(map,qq.xy).rgb*tw.z)*1.05;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(dot(diffuseColor.rgb,vec3(.35,.5,.15))),.45);'
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          '{vec3 Ng=normalize(vWn);vec3 nx=texture2D(normalMap,qq.zy).xyz*2.-1.,ny=texture2D(normalMap,qq.xz).xyz*2.-1.,nz=texture2D(normalMap,qq.xy).xyz*2.-1.;vec3 wn=normalize(Ng+1.3*(vec3(0.,nx.y,nx.x)*tw.x+vec3(ny.x,0.,ny.y)*tw.y+vec3(nz.xy,0.)*tw.z));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}'
+        );
+    };
   const M = new T.Mesh(G, m);
   M.receiveShadow = true;
   M.userData.nosky = 1;

@@ -472,7 +472,8 @@ const SKEY = 'nailed-sun-1',
     'bs',
     'fog',
     'wp',
-    'sty'
+    'sty',
+    'dp'
   ];
 function state() {
   fogPack();
@@ -2542,6 +2543,7 @@ function frame(rdt) {
     updTown(dt, TIME);
     updPrizes(dt);
     updTower(dt);
+    updDeep();
     updHigh(dt);
     updBats(dt);
     updGates(dt);
@@ -2767,6 +2769,7 @@ const STEPS = [
       sabInit();
       boardInit();
       arenaInit();
+      deepInit();
       breakInit();
       hands();
       mkWyrm();
@@ -3107,6 +3110,11 @@ if (TST)
     TF,
     PRZ,
     TWR,
+    DP,
+    DH,
+    dpGo,
+    dpUp,
+    updDeep,
     WTK_: () => WTK,
     legHit,
     towerUp,

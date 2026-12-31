@@ -228,7 +228,7 @@ const FN = [
     'who said a few words'
   ];
 function respawn() {
-  const k = P.killer;
+  const k = dpLost() ? null : P.killer;
   P.dead = 0;
   for (const e of [...E]) {
     if (e.boss) {

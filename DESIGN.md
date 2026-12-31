@@ -76,6 +76,8 @@ A square of desert about 760 m across, with the town of Vesper in the middle and
 
 Vesper is empty at first, except for its ghosts. Seven people come back, one trade each: Gus pours, Abel forges, Edda mends people, Wick builds, Moss keeps horses, Mae cooks, June grows things. They build, sleep, and want back what they lost. The population sign is repainted as they arrive.
 
+Under the Lucky Thursday mine a cage goes down to floors without end. Each pays more than the last, and nothing dug out there is yours until you are back at the top.
+
 It should look **left**, not wrecked: tables laid, washing on the line, a book open at a page.
 
 ## How it looks

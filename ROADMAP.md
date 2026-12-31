@@ -26,7 +26,7 @@ Nobody else can do these. The first one decides the order of everything under "N
 
 The read-out says whether speed must come first after all.
 
-1. **A deeper mine: push your luck.** Each level pays more. Dying loses what you have not carried out. Show plainly what is at stake, and always leave a way to walk out.
+Nothing is waiting here now. What comes next is the wagon road, below, once Brandon has said what it should be.
 
 ## The wagon road
 
@@ -84,6 +84,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 
 **31 December 2026**
 - Sneaking pays: from behind a gun does double and the shovel triple, and a shovel that ends it wakes nobody. Cultists pray facing the sun, so moving it turns their backs
+- Under the Lucky Thursday a cage goes on down. Every floor pays more and is guarded better; what you dig out is yours at the top and not before; the cage always goes up as well as down. A save down there brings you back to the same floor
 - The railway water tower comes down: four legs, each can be shot, struck or blown up. One gone and it leans, two and it falls on whoever is there, Tallow included. Whether another building should follow is for Brandon to say
 - Enemies plan their way round walls again: a line exactly north, south, east or west went through everything
 - Three rewards are on show in Vesper from the first hour: the sheriff's shotgun behind glass, Tallow's good hat on a peg at the Last Call, and your own iron cupboard with three nail holes. The hide duster now really takes off its 15%
