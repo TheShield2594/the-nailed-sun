@@ -20,6 +20,7 @@ const FULL = [
     'creatures',
     'survival',
     'sneak',
+    'shadow',
     'places',
     'underground'
   ],

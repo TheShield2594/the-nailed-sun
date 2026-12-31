@@ -987,7 +987,151 @@ function aimSun() {
   }
   R.shadowMap.needsUpdate = true;
 }
+/* The wide shadow is coarse: one dot of it covers about 23 cm. So it is drawn from coarse shapes, and what is
+   too small to show in it is left out. A coarse shape is the same corners with fewer triangles: corners that
+   share a little cube become one. Only the list of triangles is new, so it costs next to no memory */
+const FARL = { on: 1, list: [], t: -1e9, geo: new Map(), todo: [], job: null },
+  FCELL = 0.16,
+  FSMALL = 0.45;
+// made a little at a time, see farStep
+function* coarse(g, cell, done) {
+  const p = g.attributes.position,
+    ix = g.index,
+    n = ix ? ix.count : p.count,
+    at = new Map(),
+    to = new Uint32Array(p.count),
+    out = [],
+    seen = new Set(),
+    N = p.count,
+    exact = N < 200000; // three corner numbers in one, as long as they fit
+  for (let i = 0; i < N; i++) {
+    const k =
+        (Math.round(p.getX(i) / cell) + 32768) * 4294967296 +
+        (Math.round(p.getY(i) / cell) + 32768) * 65536 +
+        (Math.round(p.getZ(i) / cell) + 32768),
+      h = at.get(k);
+    if (h === undefined) at.set(k, i);
+    to[i] = h === undefined ? i : h;
+    if (i % 1500 === 1499) yield;
+  }
+  for (let i = 0; i < n; i += 3) {
+    if (i % 4500 === 4497) yield;
+    const a = to[ix ? ix.getX(i) : i],
+      b = to[ix ? ix.getX(i + 1) : i + 1],
+      c = to[ix ? ix.getX(i + 2) : i + 2];
+    if (a === b || b === c || a === c) continue;
+    // the same triangle twice, turned either way, casts one shadow
+    if (exact) {
+      const lo = Math.min(a, b, c),
+        hi = Math.max(a, b, c),
+        k = (lo * N + (a + b + c - lo - hi)) * N + hi;
+      if (seen.has(k)) continue;
+      seen.add(k);
+    }
+    out.push(a, b, c);
+  }
+  if (out.length > n * 0.75 || !out.length) return done(null);
+  const q = new T.BufferGeometry();
+  for (const k in g.attributes) q.setAttribute(k, g.attributes[k]);
+  q.setIndex(N > 65535 ? new T.Uint32BufferAttribute(out, 1) : new T.Uint16BufferAttribute(out, 1));
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  q.boundingSphere = g.boundingSphere;
+  q.boundingBox = g.boundingBox;
+  done(q);
+}
+const farOk = g =>
+  (g.index ? g.index.count : g.attributes.position.count) >= 900 &&
+  g.groups.length < 2 &&
+  g.drawRange.count === Infinity &&
+  !g.attributes.position.isInterleavedBufferAttribute;
+// what the wide shadow leaves out, and what it draws from a coarse shape
+function farList() {
+  const m4 = new T.Matrix4(),
+    use = new Set(),
+    L = [];
+  scene.traverse(m => {
+    if (!m.isMesh || !m.castShadow) return;
+    // whoever walks would leave a shadow behind: this one is only redrawn when the sun or you have moved
+    if (m.isSkinnedMesh) return void L.push({ m, off: 1 });
+    const g = m.geometry;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    let s = m.matrixWorld.getMaxScaleOnAxis();
+    if (m.isInstancedMesh) {
+      let k = 0;
+      for (let i = 0; i < m.count; i++) {
+        m.getMatrixAt(i, m4);
+        k = Math.max(k, m4.getMaxScaleOnAxis());
+      }
+      s *= k;
+    }
+    if (!(s > 0)) return;
+    const r = g.boundingSphere.radius;
+    if (r * s < FSMALL) return void L.push({ m, off: 1 });
+    if (!farOk(g)) return;
+    // sizes in steps, so that things of nearly the same size share one coarse shape
+    const step = Math.pow(1.5, Math.ceil(Math.log(s) / Math.log(1.5) - 0.01)),
+      cell = m.isInstancedMesh ? clamp(r * step * 0.05, FCELL, 1.2) : FCELL,
+      k = g.uuid + step.toFixed(3);
+    if (!FARL.geo.has(k)) {
+      FARL.geo.set(k, null);
+      FARL.todo.push(() => coarse(g, cell / step, q => FARL.geo.set(k, q)));
+    }
+    L.push({ m, k });
+    use.add(k);
+  });
+  // gone from the world: let its shape go. The corners belong to the original, so they are taken out first
+  for (const [k, q] of FARL.geo)
+    if (!use.has(k)) {
+      FARL.geo.delete(k);
+      if (!q) continue;
+      for (const n in q.attributes) q.deleteAttribute(n);
+      q.dispose();
+    }
+  FARL.list = L;
+  FARL.t = performance.now();
+}
+// two thousandths of a second a frame, until everything has its coarse shape
+function farStep(ms = 2) {
+  const t = performance.now();
+  while (performance.now() - t < ms) {
+    if (!FARL.job) {
+      const f = FARL.todo.shift();
+      if (!f) return;
+      FARL.job = f();
+    }
+    if (FARL.job.next().done) FARL.job = null;
+  }
+}
+{
+  const sm = R.shadowMap,
+    all = sm.render;
+  sm.render = function (ls, sc, c) {
+    if (!FARL.on || sc !== scene || !ls.includes(farL) || !farL.shadow.needsUpdate || !sm.needsUpdate)
+      return all.call(sm, ls, sc, c);
+    if (performance.now() - FARL.t > 5000) farList();
+    const L = FARL.list;
+    for (const o of L) {
+      o.g = o.k && FARL.geo.get(o.k);
+      o.was = o.off ? o.m.castShadow : o.m.geometry;
+      if (o.off) o.m.castShadow = false;
+      else if (o.g) o.m.geometry = o.g;
+    }
+    all.call(sm, [farL], sc, c);
+    for (const o of L) {
+      if (o.off) o.m.castShadow = o.was;
+      else o.m.geometry = o.was;
+    }
+    sm.needsUpdate = true;
+    all.call(
+      sm,
+      ls.filter(l => l !== farL),
+      sc,
+      c
+    );
+  };
+}
 function draw() {
+  farStep();
   R.info.reset();
   frN++;
   updClouds(0);
