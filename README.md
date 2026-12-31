@@ -4,7 +4,9 @@ A first-person desert adventure for the browser. The sun is nailed to the sky. Y
 
 ## Play it
 
-You need [Node.js](https://nodejs.org) 20 or newer.
+**Online:** https://theshield2594.github.io/the-nailed-sun/ (about 110 MB loads before the title)
+
+**On your own computer:** you need [Node.js](https://nodejs.org) 20 or newer.
 
 ```
 npm install
@@ -13,24 +15,11 @@ npm start
 
 Then open http://localhost:8123. Saved games live in the browser, so a save from another copy of the game does not show up here.
 
-## Put this folder on GitHub
+## Publish a new version
 
-Make the repository **private** for now. Some models are for non-commercial use only (see `assets/licenses.txt`).
+Changes on `main` do not go live by themselves. On GitHub, open the Actions tab, choose "Publish to GitHub Pages" and press "Run workflow". It takes a minute or two.
 
-The upload button on the GitHub website takes 100 files at a time and this project has about 900, so use one of these instead:
-
-**GitHub Desktop:** File, Add local repository, choose this folder, "create a repository", then Publish repository with "Keep this code private" ticked.
-
-**Command line**, with the [GitHub CLI](https://cli.github.com) signed in:
-
-```
-git init -b main
-git add .
-git commit -m "The nailed sun"
-gh repo create the-nailed-sun --private --source . --push
-```
-
-It is about 190 MB, nearly all of it models and sound. Nothing needs Git LFS.
+This repository and the game are public. Some models are for non-commercial use only (see `assets/licenses.txt`), so the game has to stay free and keep its credits.
 
 ## Work on it with Claude Code
 
