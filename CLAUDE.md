@@ -53,7 +53,7 @@ The number in front of a source file is its layer:
 The build puts every file inside a single `{ ... }`. There are no imports.
 
 - A name can be declared once in the whole game. The build stops on a clash.
-- Code that runs while loading can only use `const` and `let` from earlier files. Inside functions, anything goes. **The build does not catch a name used too early.** Only starting the game does, so run `node tests/run.mjs guns` after moving code.
+- Code that runs while loading can only use `const` and `let` from earlier files. Inside functions, anything goes. The build stops on a name used too early (`scripts/early.mjs`). It follows functions called by name, but not methods, functions kept in objects, or ones handed over to be called, so still run `node tests/run.mjs guns` after moving code.
 - A new file must be added to `scripts/order.json`.
 - Search before adding a field to a shared object. `P.st` was once added for play style while it was already the shade timer, and was overwritten every frame.
 

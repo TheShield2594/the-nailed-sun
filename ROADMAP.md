@@ -84,12 +84,13 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 - Real speed, sound, phones and Safari are untested, as above.
 - Several tests check the main result of each step and print the rest. They were read by a person until now; make them stricter as you touch them.
 - In 4 of 30 straight runs at the cliffs, the test robot got to the top without the path: twice on the Pulpit, once each on the Anvil and the Hat. Nobody has looked at whether it matters.
-- There is no check that catches a name used before its file has loaded. Only starting the game does.
+- The check for names used before their file has loaded cannot follow methods or functions kept in objects. Starting the game still can.
 - The recordings and sample packs behind the sounds and music are not in the repository. `assets/licenses.txt` says where they came from.
 
 ## Done
 
 **31 December 2026**
+- `npm run check` finds names used before their file has loaded (`scripts/early.mjs`)
 - 78 MB before the title instead of 109. Bosses, elites, ghosts and far places (28 MB) arrive while the title or the first minutes run. No boss or elite camp appears before its models, and the game waits if you outrun them
 - The plain cultist from 24,500 to 13,900 triangles, on the same bones (`tools/models/thin.py`)
 - The sun rests at 28 degrees instead of 44, so the day starts with long shadows. It also hangs 8 degrees further round, or the steeple's secret would have sparkled before anybody touched the sun. Games already saved keep the sun where it was
