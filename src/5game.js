@@ -1017,7 +1017,8 @@ function dig() {
   const f = new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
   setTimeout(() => {
     if (ov) return;
-    let hit = false;
+    let hit = false,
+      loud = false;
     for (const e of E) {
       if (e.dead || e.under) continue;
       const v = _r1.copy(e.p).sub(P.p);
@@ -1029,11 +1030,10 @@ function dig() {
         Math.abs(e.p.y - P.p.y) < 2.5 &&
         los(pc, chest(e, new V3()))
       ) {
-        dmgE(e, (34 + 6 * P.lv) * (P.om.reaper ? 3 : 1), {
-          kick: f.clone().multiplyScalar(9),
-          true: !e.boss
-        });
+        const o = { kick: f.clone().multiplyScalar(9), true: !e.boss, spade: 1 };
+        dmgE(e, (34 + 6 * P.lv) * (P.om.reaper ? 3 : 1), o);
         hit = true;
+        if (!o.hush) loud = true;
       }
     }
     for (const a of FA)
@@ -1046,7 +1046,7 @@ function dig() {
         _r1.copy(a.p).sub(P.p).setY(0).normalize().dot(f) > 0.4
       ) {
         dmgA(a, 34 + 6 * P.lv);
-        hit = true;
+        hit = loud = true;
       }
     for (const s of SNK)
       if (
@@ -1056,16 +1056,16 @@ function dig() {
         (s.x - P.p.x) * f.x + (s.z - P.p.z) * f.z > 0
       ) {
         killSnake(s);
-        hit = true;
+        hit = loud = true;
       }
     for (const c of CRY)
       if (c.on && Math.hypot(c.x - P.p.x, c.z - P.p.z) < 2.6) {
         breakCry(c);
-        hit = true;
+        hit = loud = true;
       }
-    if (bkSwing(P.p.x, P.p.z, f)) hit = true;
+    if (bkSwing(P.p.x, P.p.z, f)) hit = loud = true;
     if (hit) {
-      SFX.clang();
+      if (loud) SFX.clang();
       shake = Math.max(shake, 0.2);
       if (P.om.reaper) heal(12);
       return;
@@ -1707,6 +1707,9 @@ function takePage(pg) {
 }
 /* cult camps */
 const GR = [];
+// goes up with every step of the story. A cleared camp stays empty until it does
+const storyStep = () =>
+  P.stage + P.nails + [P.q.free, P.q.siege, P.q.train, P.won].reduce((a, v) => a + (v ? 1 : 0), 0);
 const G = (id, x, z, ts, o = {}) => GR.push({ id, x, z, ts, left: 0, up: false, cd: 0, R: o.R || 95, ...o });
 function groups() {
   G('cem', 13, -54, ['acolyte', 'acolyte', 'acolyte'], { r: 2.6, once: 1, lv: 1, R: 60 });
@@ -1858,7 +1861,10 @@ function updGroups(dt) {
     const d = Math.hypot(g.x - P.p.x, g.z - P.p.z);
     if (!g.up) {
       g.cd -= dt;
+      if (d > g.R) g.here = false;
       if (
+        !g.here &&
+        P.q['cg_' + g.id] !== storyStep() &&
         d < g.R &&
         (d > 34 || g.once || g.boss || g.near) &&
         g.cd <= 0 &&
@@ -1891,8 +1897,16 @@ function updGroups(dt) {
       }
     } else if (g.left <= 0) {
       g.up = false;
-      g.cd = g.proc ? 300 : 420;
+      g.cd = g.proc ? 300 : 0;
       if (g.once) P['o_' + g.id] = 1;
+      else if (!g.proc && !g.boss) {
+        P.q['cg_' + g.id] = storyStep();
+        g.here = true; // and never while you stand in it
+        if (!P.q.cgt) {
+          P.q.cgt = 1;
+          toast('Nobody left here. They will not come back until something changes.', 6);
+        }
+      }
     } else if (d > g.R + 70 && !g.boss && !g.proc) {
       for (const e of [...E]) if (e.grp === g && !e.nem) removeE(e);
       g.up = false;
@@ -1915,6 +1929,16 @@ function updGroups(dt) {
         SEALS.length = 0;
       }
     }
+  }
+  if (
+    !P.q.snh &&
+    P.crouch &&
+    P.stage >= 2 &&
+    SUN.dir.y > 0 &&
+    E.some(e => e.st === 'idle' && e.p.distanceTo(P.p) < 30)
+  ) {
+    P.q.snh = 1;
+    toast('They pray facing the sun. Come up along their shadows.', 6);
   }
   // hollows, only in the dark and only away from the town's own dead
   if (SUN.night > 0.7 && !UG && Math.hypot(P.p.x, P.p.z) > 96 && !BOSS) {

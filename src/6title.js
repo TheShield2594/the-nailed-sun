@@ -573,6 +573,7 @@ const LT = [
   'Dig where the ground is raised. Dig where a map tells you to. Dig where somebody has written that you should not.',
   'The dead of Vesper come out at night. They are better company than the living.',
   'Rattlesnakes warn you once.',
+  'They pray facing the sun. Their shadows point at where they are not looking.',
   'Mirrors throw sunlight. So can you, if you turn the mirror.',
   'Crouch, and he will take longer to be sure of you.',
   'Mend something in town and somebody will thank you for it.',

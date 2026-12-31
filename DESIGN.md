@@ -46,7 +46,7 @@ You see something odd, go and look, move the sun to get in or to see what is hid
 | Second | Step into any shade you can see |
 | Third | Throw a lance of sunlight |
 
-**Fighting.** Cultists standing in sunlight take 70% less damage. Six kinds of gun, reloaded by hand, plus a shovel. Enemies must see you before they fight: they need a clear line, an angle and time. Noise brings them to look and does not give you away.
+**Fighting.** Cultists standing in sunlight take 70% less damage. Six kinds of gun, reloaded by hand, plus a shovel. Enemies must see you before they fight: they need a clear line, an angle and time. Noise brings them to look and does not give you away. They pray facing the sun, so their backs are along their shadows: from behind a gun does double, the shovel triple, and a shovel that ends it is silent. A camp you clear stays empty until the story takes a step.
 
 **The Unsetting**
 

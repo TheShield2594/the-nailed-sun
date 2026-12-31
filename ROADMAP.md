@@ -54,10 +54,8 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 
 | What | Why |
 | --- | --- |
-| Reward sneaking: extra damage from behind, a quiet shovel | Hiding works but gains nothing |
 | Rebuild the great nail, the floor by Wren's bed and the near grass | The weakest things close to the camera |
 | Lighter far versions of people, animals and big props | A person 100 m away costs the same as one beside you |
-| Camps refill after story steps, not after seven minutes | A cleared camp should mean something |
 | Blinks and small head turns | Faces are still in close-ups |
 | Weapon evolution: a +6 gun and a boss relic become something new | After gun parts |
 | Hat, coat, boots and charm as small sets | After gun parts |
@@ -90,6 +88,8 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 ## Done
 
 **31 December 2026**
+- Sneaking pays: from behind a gun does double and the shovel triple, and a shovel that ends it wakes nobody. Cultists pray facing the sun, so moving it turns their backs
+- A cleared camp stays empty until the story takes a step. The save remembers. The procession still comes back after five minutes
 - `npm run check` finds names used before their file has loaded (`scripts/early.mjs`)
 - 78 MB before the title instead of 109. Bosses, elites, ghosts and far places (28 MB) arrive while the title or the first minutes run. No boss or elite camp appears before its models, and the game waits if you outrun them
 - The plain cultist from 24,500 to 13,900 triangles, on the same bones (`tools/models/thin.py`)
