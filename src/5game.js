@@ -41,7 +41,60 @@ const P = {
   home: null,
   moved: 0
 };
-const OPT = { fov: 74, inv: 0, shk: 1, spd: 0 };
+const OPT = { fov: 74, inv: 0, shk: 1, spd: 0, ts: 1, keys: {} };
+/* Keys. The code only knows the keys the game was made with: KeyQ is "the sun", whatever is printed on the key.
+   OPT.keys says which of those a real key stands for. Two keys always trade places, so none is ever lost. */
+const kc = c => (Object.hasOwn(OPT.keys, c) ? OPT.keys[c] : c),
+  keyOf = c => Object.keys(OPT.keys).find(k => OPT.keys[k] === c) || c,
+  KEYNAME = {
+    ShiftLeft: 'Shift',
+    ShiftRight: 'Right Shift',
+    ControlLeft: 'Ctrl',
+    ControlRight: 'Right Ctrl',
+    AltLeft: 'Alt',
+    AltRight: 'Right Alt',
+    CapsLock: 'Caps Lock',
+    Backspace: 'Backspace',
+    Semicolon: ';',
+    Quote: "'",
+    Comma: ',',
+    Period: '.',
+    Slash: '/',
+    Backslash: '\\',
+    IntlBackslash: '<',
+    BracketLeft: '[',
+    BracketRight: ']',
+    Minus: '-',
+    Equal: '=',
+    Backquote: '`'
+  },
+  // what to call the key for something. kn('KeyQ') is "Q" until somebody moves the sun to another key
+  kn = c => {
+    const k = keyOf(c);
+    return KEYNAME[k] || k.replace(/^Key/, '').replace(/^Numpad/, 'Numpad ');
+  },
+  // these stay where they are: a way out, the gun numbers, and the arrows
+  KEYFIX = /^(Escape|Enter|Digit\d|Arrow\w+|F\d+|Meta\w*|ContextMenu|PrintScreen|)$/;
+function setKey(c, real) {
+  if (KEYFIX.test(real)) return false;
+  const old = keyOf(c),
+    was = kc(real),
+    q = { ...OPT.keys, [old]: was, [real]: c };
+  for (const k in q) if (q[k] === k) delete q[k];
+  OPT.keys = q;
+  return true;
+}
+// from the settings: only if every key that lost its place got another
+function goodKeys(q) {
+  if (!q || typeof q !== 'object') return {};
+  const a = Object.keys(q),
+    b = Object.values(q);
+  return b.every(v => typeof v === 'string') &&
+    [...a, ...b].every(k => /^[A-Z]\w+$/.test(k) && !KEYFIX.test(k)) &&
+    a.slice().sort().join() === b.slice().sort().join()
+    ? { ...q }
+    : {};
+}
 let shake = 0,
   HM = 0,
   HMk = 0,
@@ -1584,8 +1637,8 @@ function pullNail(n) {
   setTimeout(() => SFX.boom(), 500);
   const T_ = [
     ['The sun hangs looser', 'Drag it below the horizon and night will fall'],
-    ['Shade lets you in', 'Press V to step into any shadow you can see'],
-    ['The sun answers you', 'Press G to throw a lance of sunlight']
+    ['Shade lets you in', `Press ${kn('KeyV')} to step into any shadow you can see`],
+    ['The sun answers you', `Press ${kn('KeyG')} to throw a lance of sunlight`]
   ][P.nails - 1];
   {
     const k = P.nails;
@@ -2391,7 +2444,7 @@ function startItems() {
       P.glove = true;
       g.visible = false;
       SFX.pick(4);
-      big("The Smith's gauntlet", 'Hold Q to take hold of the sun');
+      big("The Smith's gauntlet", `Hold ${kn('KeyQ')} to take hold of the sun`);
     }
   });
   const sh = new T.Group();
@@ -2415,7 +2468,7 @@ function startItems() {
       P.shovel = true;
       sh.visible = false;
       SFX.clang();
-      toast('Press F to dig, or to hit someone. Vultures circle over buried things.', 8);
+      toast(`Press ${kn('KeyF')} to dig, or to hit someone. Vultures circle over buried things.`, 8);
     }
   });
   const an = [19 - 3.2 * 0, 0];

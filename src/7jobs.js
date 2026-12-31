@@ -623,7 +623,7 @@ Object.assign(MS, {
             if (!P.ride) {
               if (!r.tl) {
                 r.tl = 1;
-                toast('On a horse, he said. Z calls yours.', 4);
+                toast(`On a horse, he said. ${kn('KeyZ')} calls yours.`, 4);
               }
               return;
             }

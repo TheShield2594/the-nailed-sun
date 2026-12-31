@@ -236,7 +236,7 @@ function mainStep() {
       c: 'Dug up',
       t:
         P.moved < 0.5
-          ? 'Hold Q and move the mouse to drag the sun'
+          ? `Hold ${kn('KeyQ')} and move the mouse to drag the sun`
           : "Put the church's shadow over the worshippers, then shoot",
       at: [13, -54]
     };

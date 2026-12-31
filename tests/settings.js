@@ -59,6 +59,91 @@
   });
   ok('inverted look', S[0] * S[1] < 0, S.slice(0, 2));
   ok('field of view', Math.abs(S[2] - 95) < 2, S[2]);
+  // changing keys, by hand, in the pause menu
+  const K = await p.evaluate(() => {
+    const N = NS,
+      P = N.P,
+      down = c =>
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', { code: c, key: c, bubbles: true, cancelable: true })
+        ),
+      up = c => document.body.dispatchEvent(new KeyboardEvent('keyup', { code: c, bubbles: true })),
+      row = c => document.querySelector(`.kb[data-k=${c}]`),
+      set = (c, real) => {
+        row(c).click();
+        down(real);
+        up(real);
+      },
+      tonic = c => {
+        P.tonic = 3;
+        P.hp = 20;
+        P.dr = 0;
+        down(c);
+        up(c);
+        return P.tonic;
+      },
+      o = {};
+    while (N.ov) N.closeOv();
+    o.before = tonic('KeyH');
+    N.menu();
+    document.querySelector('.pm [data-p=keys]').click();
+    set('KeyH', 'Digit1');
+    o.no = [row('KeyH').textContent, document.getElementById('kq').textContent];
+    down('Escape');
+    o.esc = [N.ov, row('KeyH').textContent];
+    set('KeyH', 'KeyY');
+    set('KeyQ', 'KeyE');
+    o.shown = [row('KeyH').textContent, row('KeyQ').textContent, row('KeyE').textContent];
+    o.kept = JSON.parse(localStorage['nailed-sun-set']).keys;
+    N.closeOv();
+    o.old = tonic('KeyH');
+    o.now = tonic('KeyY');
+    down('KeyE');
+    o.sun = !!N.inp.k.KeyQ;
+    up('KeyE');
+    o.sunUp = !N.inp.k.KeyQ;
+    N.menu();
+    o.hint = N.kn('KeyQ');
+    document.querySelector('.kr').click();
+    o.reset = [row('KeyH').textContent, Object.keys(N.OPT.keys).length];
+    N.closeOv();
+    o.good = [
+      N.goodKeys({ KeyA: 'KeyB', KeyB: 'KeyA' }),
+      N.goodKeys({ KeyA: 'KeyB' }),
+      N.goodKeys({ Escape: 'KeyB', KeyB: 'Escape' }),
+      N.goodKeys('x')
+    ].map(q => Object.keys(q).length);
+    return o;
+  });
+  ok('a tonic is on H to begin with', K.before === 2, K.before);
+  ok('the number keys cannot be given away', K.no[0] === '...' && /taken/.test(K.no[1]), K.no);
+  ok('Escape leaves the key alone and the menu open', K.esc[0] === 'menu' && K.esc[1] === 'H', K.esc);
+  ok(
+    'two keys trade places, on screen and in the settings',
+    K.shown.join() === 'Y,E,Q' && K.kept.KeyE === 'KeyQ',
+    [K.shown, K.kept]
+  );
+  ok(
+    'the new keys work and the old ones do not',
+    K.old === 3 && K.now === 2 && K.sun && K.sunUp && K.hint === 'E',
+    K
+  );
+  ok('every key can be put back', K.reset[0] === 'H' && K.reset[1] === 0, K.reset);
+  ok('damaged key settings are ignored', K.good.join() === '2,0,0,0', K.good);
+  const big = await p.evaluate(() => {
+    NS.menu();
+    document.querySelector('.pm [data-p=set]').click();
+    const el = document.querySelector('.sf'),
+      f = () => parseFloat(getComputedStyle(el).fontSize),
+      a = f();
+    document.querySelector('[data-a=ts][data-v="1.3"]').click();
+    const b = f(),
+      w = document.getElementById('ov').scrollWidth - innerWidth;
+    document.querySelector('[data-a=ts][data-v="1"]').click();
+    NS.closeOv();
+    return [a, b, w];
+  });
+  ok('text can be larger, and still fits', Math.abs(big[1] / big[0] - 1.3) < 0.01 && big[2] <= 0, big);
   // a lost card
   const g = await p.evaluate(
     () =>

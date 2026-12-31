@@ -51,7 +51,7 @@ function cut(shots, o = {}) {
     ? 'Hold to skip'
     : inp.pad
       ? 'Hold A to skip'
-      : 'Hold E to skip';
+      : `Hold ${kn('KeyE')} to skip`;
   nextShot();
 }
 const cv3 = (v, abs, o) => {
@@ -174,7 +174,7 @@ function endCut() {
 addEventListener(
   'keydown',
   e => {
-    if (CUT && ['KeyE', 'Space', 'Enter', 'Escape'].includes(e.code)) {
+    if (CUT && ['KeyE', 'Space', 'Enter', 'Escape'].includes(kc(e.code))) {
       CUT.hk = true;
       e.preventDefault();
     }

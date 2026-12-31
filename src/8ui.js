@@ -625,9 +625,9 @@ const WIT = () => [
   { k: 'tonic', n: 'Tonic', c: P.tonic, d: 'Restores 60 health', ok: P.tonic > 0 },
   { k: 'bandage', n: 'Bandage', c: P.bag.bandage || 0, d: 'Heals 45 over five seconds' },
   { k: 'water', n: 'Canteen', c: P.can, d: 'Drink' },
-  { k: 'dyn', n: 'Dynamite', c: P.bag.dyn || 0, d: 'Ready it, then T to throw' },
-  { k: 'fire', n: 'Oil bottle', c: P.bag.fire || 0, d: 'Ready it, then T to throw' },
-  { k: 'dusk', n: 'Bottled dusk', c: P.bag.dusk || 0, d: 'Ready it, then T to throw' }
+  { k: 'dyn', n: 'Dynamite', c: P.bag.dyn || 0, d: `Ready it, then ${kn('KeyT')} to throw` },
+  { k: 'fire', n: 'Oil bottle', c: P.bag.fire || 0, d: `Ready it, then ${kn('KeyT')} to throw` },
+  { k: 'dusk', n: 'Bottled dusk', c: P.bag.dusk || 0, d: `Ready it, then ${kn('KeyT')} to throw` }
 ];
 const WSEG = (() => {
   const L = [],

@@ -91,6 +91,7 @@ People have games in progress. The save is `localStorage['nailed-sun-1']`, with 
 - **Materials.** Every lit surface goes through one `onBeforeCompile` (`GHOOK` in `0pre.js`). A material with its own hook must call that one too; copy `dressHook` in `0legs.js`.
 - **Spoken lines are found by their exact words.** Change one letter in `7lines.js` and that line goes silent. Check with `node tools/sound/line.mjs "Gus" "the words"`; make a new recording with `tools/sound/voices.py`.
 - **Menus are HTML, the HUD is a canvas** (`hud()` in `6main.js`). Class names are global: `.goal`, `.nem` and other short ones are taken.
+- **Keys can be changed.** Code only ever sees the original key (`KeyQ` is the sun). Turn a real key into it with `kc(e.code)`, and write `kn('KeyQ')` in anything the player reads. Font sizes in `style.css` are multiplied by `--ts`.
 - **A `banner` must have `t` of 5 or less**, or it starts invisible.
 - **An open choice card stops the world.** Tests that walk around close overlays each frame.
 - **Models that arrive late.** Nothing in `scripts/late.json` exists before `HAUL.done`. `restNeed()` in `6main.js` holds the game when the player gets ahead of the download. If you use one of those models near Vesper or before story stage 3, take it off the list. `node tests/run.mjs loading` checks this.

@@ -87,7 +87,7 @@ function say(n, lines, then) {
 function sayR() {
   openOv(
     'say',
-    `<div class="talk"><b>${esc(sayQ.n)}</b><p>${esc(sayQ.lines[sayQ.i])}</p><i>${inp.touch ? 'Tap' : 'E'} to go on</i></div>`
+    `<div class="talk"><b>${esc(sayQ.n)}</b><p>${esc(sayQ.lines[sayQ.i])}</p><i>${inp.touch ? 'Tap' : kn('KeyE')} to go on</i></div>`
   );
   if (!voSay(sayQ.n, sayQ.lines[sayQ.i])) tone(520 + rand(80), 0.5, 0.05, 'sine', 480);
 }
@@ -124,30 +124,33 @@ function showNote(id) {
   readOut(id);
   openOv(
     'note',
-    `<div class="paper">${noteHTML(id)}</div><i class="hint">${inp.touch ? 'Tap to put it away' : 'E to put it away. J reads it again.'}</i>`
+    `<div class="paper">${noteHTML(id)}</div><i class="hint">${inp.touch ? 'Tap to put it away' : `${kn('KeyE')} to put it away. ${kn('KeyJ')} reads it again.`}</i>`
   );
 }
+// [the keys as the game knows them, what they do]. A plain sentence instead of a list cannot be changed
 const KEYS = [
-  ['W A S D', 'Move'],
+  [['KeyW', 'KeyA', 'KeyS', 'KeyD'], 'Move'],
   ['Mouse', 'Look and shoot'],
-  ['Right mouse, or N', 'Aim down the sights. Wheel zooms a scope'],
-  ['Q, held', 'Take hold of the sun'],
-  ['E', 'Open, take, read, talk'],
-  ['F', 'Shovel: dig or strike'],
-  ['R', 'Reload'],
+  ['Right mouse', 'Aim down the sights. Wheel zooms a scope'],
+  [['KeyN'], 'Aim, without the mouse'],
+  [['KeyQ'], 'Hold it to take hold of the sun'],
+  [['KeyE'], 'Open, take, read, talk'],
+  [['KeyF'], 'Shovel: dig or strike'],
+  [['KeyR'], 'Reload'],
   ['1 2 3, wheel', 'Change gun'],
-  ['Tab', 'Tap for your book, hold for the weapon wheel'],
-  ['Shift', 'Run'],
-  ['C', 'Crouch, or slide while running'],
-  ['Space', 'Jump. Lets go of a rope or a line'],
-  ['H', 'Drink a tonic'],
-  ['V', 'Shadowstep (second nail)'],
-  ['G', 'Sun lance (third nail)'],
-  ['I / M / K / J', 'Pack, map, jobs, pages'],
-  ['X', 'Drink from a canteen'],
-  ['T', 'Throw'],
-  ['L', 'Lantern'],
-  ['Z', 'Call your horse']
+  [['Tab'], 'Tap for your book, hold for the weapon wheel'],
+  [['ShiftLeft'], 'Run'],
+  [['KeyC'], 'Crouch, or slide while running'],
+  [['Space'], 'Jump. Lets go of a rope or a line'],
+  [['KeyH'], 'Drink a tonic'],
+  [['KeyV'], 'Shadowstep (second nail)'],
+  [['KeyG'], 'Sun lance (third nail)'],
+  [['KeyI', 'KeyM', 'KeyK', 'KeyJ'], 'Pack, map, jobs, pages'],
+  [['KeyX'], 'Drink from a canteen'],
+  [['KeyT'], 'Throw'],
+  [['KeyL'], 'Lantern'],
+  [['KeyO'], 'Read an omen'],
+  [['KeyZ'], 'Call your horse']
 ];
 const TKEYS = [
   ['Left thumb', 'Move. Push far to run'],
@@ -197,6 +200,9 @@ const ACT = {
   },
   ql: segGo,
   aimt: segGo,
+  ts: segGo,
+  key: b => keyAsk(b),
+  keys0: b => keyBack(b),
   thirst: segGo,
   ...PACKACT
 };
@@ -715,7 +721,9 @@ const inPlay = () => mode === 'play' && !P.dead,
   canPlay = () => inPlay() && !HAUL.held;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-  const c = e.code;
+  const c = kc(e.code);
+  // a key that now means something here must not also do what the browser does with it
+  if (c !== e.code && mode === 'play' && !ov) e.preventDefault();
   if (mode === 'title') {
     tiKey(e);
     return;
@@ -888,8 +896,9 @@ function drink() {
   }
 }
 addEventListener('keyup', e => {
-  inp.k[e.code] = false;
-  if (e.code === 'Tab') {
+  const c = kc(e.code);
+  inp.k[c] = false;
+  if (c === 'Tab') {
     e.preventDefault();
     whUp();
   }
@@ -1611,6 +1620,23 @@ let sideL = 12,
   NEARSITE = null,
   nsT = 0;
 let amT = '';
+// larger text: the whole layer is laid out for a smaller screen, then drawn bigger
+function hudBig(dt) {
+  const w = W,
+    h = Hh,
+    d = HD,
+    s = clamp(W / 375, 1, OPT.ts); // a phone has no room for more
+  W /= s;
+  Hh /= s;
+  HD *= s;
+  try {
+    hud(dt);
+  } finally {
+    W = w;
+    Hh = h;
+    HD = d;
+  }
+}
 function hud(dt) {
   hx.setTransform(HD, 0, 0, HD, 0, 0);
   hx.clearRect(0, 0, W, Hh);
@@ -2099,9 +2125,9 @@ function hud(dt) {
       txt('Wheel to zoom', cx, Hh - m - 70, 15, INK, 'center');
     }
     const ab = [];
-    if (P.bag[P.thr]) ab.push(['T', ITEMS[P.thr].n + ' ' + P.bag[P.thr], P.thT || 0, 0.55]);
-    if (P.nails >= 2) ab.push(['V', 'Step', P.step, 4]);
-    if (P.nails >= 3) ab.push(['G', 'Lance', P.lance, 16 * (P.om.lance ? 0.5 : 1)]);
+    if (P.bag[P.thr]) ab.push([kn('KeyT'), ITEMS[P.thr].n + ' ' + P.bag[P.thr], P.thT || 0, 0.55]);
+    if (P.nails >= 2) ab.push([kn('KeyV'), 'Step', P.step, 4]);
+    if (P.nails >= 3) ab.push([kn('KeyG'), 'Lance', P.lance, 16 * (P.om.lance ? 0.5 : 1)]);
     if (!tch)
       ab.forEach((a, i) => {
         const X = cx - (ab.length - 1) * 42 + i * 84,
@@ -2615,7 +2641,7 @@ function frame(rdt) {
   cam.updateMatrixWorld();
   envFx();
   draw();
-  hud(rdt);
+  hudBig(rdt);
   music();
   document.body.classList.toggle('playing', mode === 'play' && !ov);
   if (inp.touch) for (const b of tHide) b.hidden = !b.ok();
@@ -3209,6 +3235,10 @@ if (TST)
     SUN,
     SUN0,
     HAUL,
+    kn,
+    keyOf,
+    goodKeys,
+    menu,
     get SKT() {
       return SKT;
     },
