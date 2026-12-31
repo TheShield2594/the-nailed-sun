@@ -1053,7 +1053,7 @@ function farList() {
     if (!m.isMesh || !m.castShadow) return;
     // whoever walks would leave a shadow behind: this one is only redrawn when the sun or you have moved
     if (m.isSkinnedMesh) return void L.push({ m, off: 1 });
-    const g = m.geometry;
+    const g = m.userData.full || m.geometry;
     if (!g.boundingSphere) g.computeBoundingSphere();
     let s = m.matrixWorld.getMaxScaleOnAxis();
     if (m.isInstancedMesh) {
@@ -1102,6 +1102,90 @@ function farStep(ms = 2) {
     if (FARL.job.next().done) FARL.job = null;
   }
 }
+/* People, animals and props a long way off are drawn from coarse shapes too, bones and all. How coarse depends on how
+   many dots of the screen a metre of them covers, so a big screen or a scope brings the full shape back sooner */
+const THIN = { on: 1, geo: new Map(), t: 0, n: [0, 0, 0] },
+  THINQ = [
+    [28, 0.018],
+    [11, 0.04]
+  ]; // below so many dots a metre: corners closer than this part of the body's height become one
+function thinGeo(g, l, tall) {
+  const k = g.uuid + l + tall.toFixed(2);
+  if (!THIN.geo.has(k)) {
+    THIN.geo.set(k, null);
+    if (farOk(g)) FARL.todo.push(() => coarse(g, tall * THINQ[l - 1][1], q => THIN.geo.set(k, q)));
+  }
+  return THIN.geo.get(k);
+}
+function thin(now) {
+  if (now - THIN.t < 250) return;
+  THIN.t = now;
+  const dots = R.domElement.height / (2 * Math.tan((cam.fov * PI) / 360));
+  THIN.n = [0, 0, 0];
+  const lvl = (q, b) =>
+      !THIN.on || q >= THINQ[0][0] * (b > 0 ? 1.12 : 1) ? 0 : q < THINQ[1][0] * (b > 1 ? 1.12 : 1) ? 2 : 1,
+    set = (m, l, tall) => {
+      const u = m.userData,
+        w = l ? thinGeo(u.full, l, tall) || (l > 1 && thinGeo(u.full, 1, tall)) || u.full : u.full;
+      u.lod = l;
+      if (m.geometry !== w) m.geometry = w;
+    };
+  // props come in tiles: the nearest one decides for its tile
+  for (const m of CULL) {
+    const u = m.userData;
+    if (u.pts === null || !m.visible) continue;
+    if (!u.pts) {
+      if (!farOk(m.geometry) || m.material.alphaTest > 0 || m.material.transparent) {
+        u.pts = null;
+        continue;
+      }
+      const g = (u.full = m.geometry),
+        M = new T.Matrix4();
+      if (!g.boundingSphere) g.computeBoundingSphere();
+      u.pts = [];
+      let k = 0;
+      for (let i = 0; i < m.count; i++) {
+        m.getMatrixAt(i, M);
+        const a = M.getMaxScaleOnAxis();
+        k = Math.max(k, a);
+        u.pts.push(M.elements[12], M.elements[13], M.elements[14], g.boundingSphere.radius * a);
+      }
+      // a corner may move as far as on a person: two metres, in the size of the biggest one here
+      u.tall = 2 / Math.pow(1.5, Math.ceil(Math.log(k) / Math.log(1.5) - 0.01));
+    }
+    let d = 1e9;
+    for (let i = 0; i < u.pts.length; i += 4)
+      d = Math.min(
+        d,
+        Math.hypot(u.pts[i] - cam.position.x, u.pts[i + 1] - cam.position.y, u.pts[i + 2] - cam.position.z) -
+          u.pts[i + 3]
+      );
+    set(m, lvl(dots / Math.max(d, 1), u.lod || 0), u.tall);
+  }
+  scene.traverseVisible(m => {
+    if (!m.isSkinnedMesh) return;
+    const u = m.userData;
+    u.full = u.full || m.geometry;
+    const e = m.matrixWorld.elements,
+      q = dots / (Math.hypot(e[12] - cam.position.x, e[13] - cam.position.y, e[14] - cam.position.z) || 1),
+      b = u.lod || 0;
+    const l = lvl(q, b);
+    // the whole body sets the size, so that a hat is thinned like the head under it
+    if (l && !u.tall) {
+      const h = new T.Box3();
+      m.parent.traverse(o => {
+        if (!o.isSkinnedMesh) return;
+        const g = o.userData.full || o.geometry;
+        if (!g.boundingBox) g.computeBoundingBox();
+        h.union(g.boundingBox);
+      });
+      const z = h.getSize(new T.Vector3());
+      u.tall = Math.max(z.x, z.y, z.z);
+    }
+    set(m, l, u.tall);
+    THIN.n[l]++;
+  });
+}
 {
   const sm = R.shadowMap,
     all = sm.render;
@@ -1132,6 +1216,7 @@ function farStep(ms = 2) {
 }
 function draw() {
   farStep();
+  thin(performance.now());
   R.info.reset();
   frN++;
   updClouds(0);

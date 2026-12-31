@@ -41,6 +41,10 @@
     N.farList();
     N.farStep(1e5);
     const was = new Map();
+    // the lighter far shapes swap as well, for their own reasons (see thin.js). Not while we compare
+    N.THIN.on = 0;
+    N.THIN.t = -1e9;
+    N.thin(performance.now());
     each(m => was.set(m, [m.geometry, m.castShadow]));
     const before = drag(0),
       after = drag(1);

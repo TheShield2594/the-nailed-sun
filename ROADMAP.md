@@ -52,7 +52,6 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 | What | Why |
 | --- | --- |
 | Rebuild the great nail, the floor by Wren's bed and the near grass | The weakest things close to the camera |
-| Lighter far versions of people, animals and big props | A person 100 m away costs the same as one beside you |
 | Weapon evolution: a +6 gun and a boss relic become something new | After gun parts |
 | Hat, coat, boots and charm as small sets | After gun parts |
 | A second playthrough with harder camps and kept guns | Later, and optional |
@@ -84,6 +83,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 
 **31 December 2026**
 - Sneaking pays: from behind a gun does double and the shovel triple, and a shovel that ends it wakes nobody. Cultists pray facing the sun, so moving it turns their backs
+- People, animals and props far away are drawn from lighter shapes, a tenth of the triangles at the far end. A view draws about half of what it did, and a scope brings the full shape back
 - Under the Lucky Thursday a cage goes on down. Every floor pays more and is guarded better; what you dig out is yours at the top and not before; the cage always goes up as well as down. A save down there brings you back to the same floor
 - The railway water tower comes down: four legs, each can be shot, struck or blown up. One gone and it leans, two and it falls on whoever is there, Tallow included. Whether another building should follow is for Brandon to say
 - Enemies plan their way round walls again: a line exactly north, south, east or west went through everything

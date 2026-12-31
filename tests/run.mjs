@@ -21,6 +21,7 @@ const FULL = [
     'survival',
     'sneak',
     'shadow',
+    'thin',
     'prizes',
     'tower',
     'deep',

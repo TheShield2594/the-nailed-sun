@@ -3110,6 +3110,8 @@ if (TST)
     TF,
     PRZ,
     TWR,
+    THIN,
+    thin,
     DP,
     DH,
     dpGo,
