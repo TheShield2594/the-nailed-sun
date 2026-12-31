@@ -60,7 +60,6 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 | Lighter far versions of people, animals and big props | A person 100 m away costs the same as one beside you |
 | Camps refill after story steps, not after seven minutes | A cleared camp should mean something |
 | Blinks and small head turns | Faces are still in close-ups |
-| Bring the plain cultist down from 24,500 triangles | Over budget |
 | Weapon evolution: a +6 gun and a boss relic become something new | After gun parts |
 | Hat, coat, boots and charm as small sets | After gun parts |
 | Key changes, text size | Settings are still thin |
@@ -92,6 +91,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 ## Done
 
 **31 December 2026**
+- The plain cultist from 24,500 to 13,900 triangles, on the same bones (`tools/models/thin.py`)
 - The sun rests at 28 degrees instead of 44, so the day starts with long shadows. It also hangs 8 degrees further round, or the steeple's secret would have sparkled before anybody touched the sun. Games already saved keep the sun where it was
 - The four ground textures of unknown origin replaced with CC0 ones from Poly Haven (`tools/models/ground.py`). The old ones are still in the git history
 - Finds page, loot beams with rings, a named nemesis on the map who survives a reload, near misses, omens that fit how you play
