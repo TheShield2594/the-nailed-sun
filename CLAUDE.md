@@ -39,7 +39,7 @@ The number in front of a source file is its layer:
 | --- | --- |
 | `0pre` `1core` `1sky` | Shader changes every surface shares; terrain, collisions, renderer, sun, shadows, final image; clouds |
 | `0assets` `0legs` | Loading, props, `Person`, `Beast`, `Ragdoll`; feet on the ground, cloth, tails |
-| `2*` | The world: buildings, rooms, places, dressing, grass, mesas, ropes, underground |
+| `2*` | The world: the great nails, buildings, rooms, places, dressing, grass, mesas, ropes, underground |
 | `3data` `3items` | Words, guns, omens, sound engine; things carried, crafting, weather |
 | `4*` | Enemies and their minds, gun handling, the four bosses |
 | `5*` | Player, loot, sun handling, quests; ghosts; animals; townsfolk and road events; prizes on show in Vesper |
