@@ -76,7 +76,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 
 - Real speed, sound, phones and Safari are untested, as above.
 - Several tests check the main result of each step and print the rest. They were read by a person until now; make them stricter as you touch them.
-- In 4 of 30 straight runs at the cliffs, the test robot got to the top without the path: twice on the Pulpit, once each on the Anvil and the Hat. Nobody has looked at whether it matters.
+- The Pulpit, the Anvil, the Widow's Loaf and the Drowned Hat can be reached without the path, over ordinary hills that run up against them, never steeper than a person can walk. Looked at on 31 December 2026 and left so: the cliffs themselves hold, and the test now checks exactly that.
 - The check for names used before their file has loaded cannot follow methods or functions kept in objects. Starting the game still can.
 - The recordings and sample packs behind the sounds and music are not in the repository. `assets/licenses.txt` says where they came from.
 

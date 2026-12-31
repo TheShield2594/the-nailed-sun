@@ -162,7 +162,8 @@
   await T('cheat', () => {
     const P = NS.P,
       k = NS.inp.k,
-      o = [];
+      o = [],
+      all = [];
     let n = 0;
     for (const m of NS.MESA)
       for (let a = 0; a < 6; a++) {
@@ -171,8 +172,15 @@
           z = m.z + Math.sin(an) * 62;
         P.p.set(x, NS.H(x, z) + 0.1, z);
         P.v.set(0, 0, 0);
-        let best = -99;
+        // steep: the most height won in one go on ground as steep as a cliff
+        let best = -99,
+          run = 0,
+          steep = 0,
+          py = P.p.y;
         S(260, i => {
+          run = NS.grad(P.p.x, P.p.z) > 1.2 ? run + P.p.y - py : 0;
+          steep = Math.max(steep, run);
+          py = P.p.y;
           while (NS.E.length) NS.removeE(NS.E[0]);
           P.yaw = Math.atan2(-(m.x - P.p.x), -(m.z - P.p.z));
           k.KeyW = 1;
@@ -183,9 +191,10 @@
         });
         k.KeyW = k.ShiftLeft = 0;
         n++;
-        if (best > m.h - 1.5) o.push([m.id, a]);
+        all.push(+steep.toFixed(1));
+        if (best > m.h - 1.5) o.push([m.id, a, +steep.toFixed(1)]);
       }
-    return [n, o];
+    return [n, o, Math.max(...all)];
   });
   await T('fall', () => {
     const P = NS.P;
@@ -242,7 +251,13 @@
     V.lines.every(q => q[3] === true),
     V.lines
   );
-  ok('hardly any way up the cliffs without a path', V.cheat[1].length <= 5, V.cheat);
+  // hills run up against four of the five, and those can be walked. The cliffs themselves cannot
+  ok(
+    'whoever reaches a top without the path walked up a hill',
+    V.cheat[0] === 30 && V.cheat[1].every(q => q[2] < 2),
+    V.cheat
+  );
+  ok('nobody climbs a cliff by jumping at it', V.cheat[2] < 7, V.cheat[2]);
   ok('nothing to dig or pick up is stuck on a cliff', V.things[0].length === 0, V.things);
   await end();
 })();
