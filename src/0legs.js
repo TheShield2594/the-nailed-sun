@@ -73,35 +73,43 @@ Person.prototype.feet = function (base, dt, w = 1) {
       A = f.A;
     this.pos(S + '_Thigh', Hp);
     this.pos(S + '_Calf', Kn);
-    const a = Hp.distanceTo(Kn),
+    let a = Hp.distanceTo(Kn),
       c = Math.hypot(Kn.x - A.x, Kn.y - A.y - F.o, Kn.z - A.z);
     tg.set(lerp(A.x, f.x, f.k), A.y + f.d - sk, lerp(A.z, f.z, f.k));
     D.subVectors(tg, Hp);
-    const l0 = D.length() || 1e-4,
-      L = clamp(l0, Math.abs(a - c) + 0.12 * s, (a + c) * 0.998);
+    const l0 = D.length() || 1e-4;
     D.multiplyScalar(1 / l0);
-    // the knee keeps bending the way it already bends, and never backwards
-    pl.subVectors(Kn, Hp);
-    pl.addScaledVector(D, -pl.dot(D));
-    const fx = -Math.sin(this.root.parent.rotation.y),
-      fz = -Math.cos(this.root.parent.rotation.y);
-    if (pl.x * fx + pl.z * fz < 0.01 * s) {
-      pl.x += fx * 0.06 * s;
-      pl.z += fz * 0.06 * s;
-      pl.addScaledVector(D, -pl.dot(D));
-    }
-    pl.normalize();
-    const co = clamp((a * a + L * L - c * c) / (2 * a * L), -1, 1);
-    k2.copy(Hp)
-      .addScaledVector(D, a * co)
-      .addScaledVector(pl, a * Math.sqrt(1 - co * co));
-    tg.copy(Hp).addScaledVector(D, L);
     ft.getWorldQuaternion(FTq[0]);
-    point(th, cf, pl.subVectors(k2, Hp), w);
-    th.updateWorldMatrix(false, true);
-    this.pos(S + '_Calf', Kn);
-    point(cf, ft, pl.subVectors(tg, Kn), w);
-    cf.updateWorldMatrix(false, true);
+    // bodies are stretched to be stout or thin, so a bone is longer one way than another: aim, measure, aim again
+    for (let i = 0; i < 3; i++) {
+      if (i) {
+        a = Hp.distanceTo(this.pos(S + '_Calf', Kn));
+        c = Kn.distanceTo(this.pos(S + '_Foot', k2));
+      }
+      const L = clamp(l0, Math.abs(a - c) + 0.12 * s, (a + c) * 0.998);
+      // the knee keeps bending the way it already bends, and never backwards
+      pl.subVectors(Kn, Hp);
+      pl.addScaledVector(D, -pl.dot(D));
+      const fx = -Math.sin(this.root.parent.rotation.y),
+        fz = -Math.cos(this.root.parent.rotation.y);
+      if (pl.x * fx + pl.z * fz < 0.01 * s) {
+        pl.x += fx * 0.06 * s;
+        pl.z += fz * 0.06 * s;
+        pl.addScaledVector(D, -pl.dot(D));
+      }
+      pl.normalize();
+      const co = clamp((a * a + L * L - c * c) / (2 * a * L), -1, 1);
+      k2.copy(Hp)
+        .addScaledVector(D, a * co)
+        .addScaledVector(pl, a * Math.sqrt(1 - co * co));
+      tg.copy(Hp).addScaledVector(D, L);
+      point(th, cf, pl.subVectors(k2, Hp), w);
+      th.updateWorldMatrix(false, true);
+      this.pos(S + '_Calf', Kn);
+      point(cf, ft, pl.subVectors(tg, Kn), w);
+      cf.updateWorldMatrix(false, true);
+      if (w < 1 || this.pos(S + '_Foot', k2).distanceTo(tg) < 0.004) break;
+    }
     // the sole keeps its angle, plus the slope under it
     const e = 0.13 * s,
       g0 = groundY(tg.x, tg.z);

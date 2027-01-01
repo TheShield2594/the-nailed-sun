@@ -82,6 +82,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 
 **31 December 2026**
 - Sneaking pays: from behind a gun does double and the shovel triple, and a shovel that ends it wakes nobody. Cultists pray facing the sun, so moving it turns their backs
+- Stout and thin enemies stand on a slope with their feet on it, not up to five centimetres in it
 - The grass at your feet is thin blades that bend, droop and snap, some with seed, instead of flat spikes
 - The great nails are forged iron now, square, dented and rusting. Wren's bed stands on a paved sundial, with gold in the joints of the hours
 - People, animals and props far away are drawn from lighter shapes, a tenth of the triangles at the far end. A view draws about half of what it did, and a scope brings the full shape back
