@@ -1918,6 +1918,8 @@ function updGroups(dt) {
     if (!g.up) {
       g.cd -= dt;
       if (d > g.R) g.here = false;
+      // back in a camp that is still empty counts as standing in it
+      else if (P.q['cg_' + g.id] === storyStep()) g.here = true;
       if (
         !g.here &&
         P.q['cg_' + g.id] !== storyStep() &&

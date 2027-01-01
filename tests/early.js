@@ -45,5 +45,37 @@
   look('handed over for later', 'addEventListener("x", () => LATER);\nsetTimeout(() => LATER);', L);
   look('called after it exists', 'function f() { return LATER; }', L + '\nf();');
   look('calls itself', 'function f(n) { return n ? f(n - 1) : 0; }\nf(3);', L);
+  // the harder corners
+  look('a class kept in a name', 'const A = class { constructor() { return LATER; } };\nnew A();', L, 'A()');
+  look(
+    'what the parent class does',
+    'class B { constructor() { LATER; } }\nclass A extends B {}\nnew A();',
+    L,
+    'through A(), B()'
+  );
+  look(
+    'and by way of super()',
+    'class B { constructor() { LATER; } }\nclass A extends B { constructor() { super(); } }\nnew A();',
+    L,
+    'through A(), B()'
+  );
+  look('a static block', 'class A { static { LATER; } }', L, 'uses LATER');
+  look('a class that uses itself in a static field', 'class A { static x = 1; static y = A.x; }', L);
+  look('a function given later', 'let f = () => {};\nf = () => LATER;\nf();', L, 'through f()');
+  look('called before it was given', 'let f = () => {};\nf();\nf = () => LATER;', L);
+  look('a pattern that uses itself', 'const [a = a] = [];', '', 'uses a');
+  look('a pattern made of itself', 'const { a = 1 } = a;', '', 'uses a');
+  look('a pattern that uses its left side', 'const [a, b = a] = [1];', '');
+  look('a var deep inside', 'function f() { if (true) { var LATER = 2; } return LATER; }\nf();', L);
+  look('after an await', 'async function f() { await 0; return LATER; }\nf();', L);
+  look('before an await', 'async function f() { LATER; await 0; }\nf();', L, 'uses LATER');
+  look(
+    'past an await that may not happen',
+    'async function f(a) { if (a) await 0; LATER; }\nf();',
+    L,
+    'uses LATER'
+  );
+  look('a side that never runs', 'const x = true || LATER, y = false && LATER, z = true ? 1 : LATER;', L);
+  look('a side that may run', 'const q = Math.random(), x = q && LATER;', L, 'uses LATER');
   if (!ok) process.exitCode = 1;
 })();

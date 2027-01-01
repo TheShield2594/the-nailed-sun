@@ -891,7 +891,7 @@ function dmgA(a, d, at, head) {
     scareF(a.p, 30);
     if (!P.q.sk) {
       P.q.sk = 1;
-      toast('Use E on it for meat and hide. Cook meat at a campfire.', 5);
+      toast('Use ' + kn('KeyE') + ' on it for meat and hide. Cook meat at a campfire.', 5);
     }
   } else if (a.t === 'coyote' && a.hp > 14) {
     for (const q of FA)

@@ -1199,7 +1199,7 @@ function treasure(i) {
   g.stroke();
   openOv(
     'note',
-    `<div class="paper tm"><h2>${esc(q.n)}</h2><div id="tmc"></div><p><i>${esc(TWORD[i])}</i></p><p>North is up. Dig with ${kn('KeyF')} where the cross is. Vultures circle over it.</p></div><i class="hint">${inp.touch ? 'Tap to put it away' : 'E to put it away'}</i>`
+    `<div class="paper tm"><h2>${esc(q.n)}</h2><div id="tmc"></div><p><i>${esc(TWORD[i])}</i></p><p>North is up. Dig with ${kn('KeyF')} where the cross is. Vultures circle over it.</p></div><i class="hint">${inp.touch ? 'Tap to put it away' : kn('KeyE') + ' to put it away'}</i>`
   );
   $('tmc').append(c);
 }

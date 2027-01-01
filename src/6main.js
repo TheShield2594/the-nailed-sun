@@ -2157,7 +2157,7 @@ function hud(dt) {
     }
   }
   // prompt
-  const useK = tch ? '' : inp.pad ? 'X  ' : 'E  ';
+  const useK = tch ? '' : inp.pad ? 'X  ' : kn('KeyE') + '  ';
   if (near && !ov && !P.dead) {
     const L = near.label();
     if (L) {
@@ -2173,7 +2173,7 @@ function hud(dt) {
     const M = MOUNDS.find(q => !q.done && !q.hid && Math.hypot(q.x - P.p.x, q.z - P.p.z) < 3);
     if (M)
       txt(
-        (tch ? '' : inp.pad ? 'RB  ' : 'F  ') + 'Dig' + (M.n ? ' again' : ''),
+        (tch ? '' : inp.pad ? 'RB  ' : kn('KeyF') + '  ') + 'Dig' + (M.n ? ' again' : ''),
         cx,
         cy + 96,
         20,
@@ -2183,7 +2183,7 @@ function hud(dt) {
   }
   if (omens > 0 && !ov)
     txt(
-      (tch ? '' : inp.pad ? 'D-pad right: ' : 'O  ') +
+      (tch ? '' : inp.pad ? 'D-pad right: ' : kn('KeyO') + '  ') +
         (omens > 1 ? omens + ' omens are' : 'An omen is') +
         ' waiting',
       cx,
@@ -3112,6 +3112,8 @@ if (TST)
     TWR,
     THIN,
     thin,
+    nailMesh,
+    ugl: () => UGL,
     DP,
     DH,
     dpGo,

@@ -1120,7 +1120,9 @@ function thinGeo(g, l, tall) {
 function thin(now) {
   if (now - THIN.t < 250) return;
   THIN.t = now;
-  const dots = R.domElement.height / (2 * Math.tan((cam.fov * PI) / 360));
+  // the lens of the long scope enlarges the finished picture on top of what the camera does
+  const dots =
+    (R.domElement.height / (2 * Math.tan((cam.fov * PI) / 360))) * (oU.sc.value > 0 ? oU.scM.value : 1);
   THIN.n = [0, 0, 0];
   const lvl = (q, b) =>
       !THIN.on || q >= THINQ[0][0] * (b > 0 ? 1.12 : 1) ? 0 : q < THINQ[1][0] * (b > 1 ? 1.12 : 1) ? 2 : 1,

@@ -127,6 +127,7 @@ function towerUp() {
   P.q.twr = 0;
   TWR.g.rotation.set(0, 0, 0);
   TWR.g.position.set(TWR.x, TWR.y, TWR.z);
+  TWR.tank.position.set(0, TWH, 0);
   for (const L of TWR.leg) {
     L.hp = legMax();
     L.on = true;

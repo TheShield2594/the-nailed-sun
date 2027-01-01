@@ -26,6 +26,18 @@
     const W = NS.TWR,
       r = {},
       ray = (x, z, y) => NS.rayCol(x - 6, y, z, 1, 0, 0, 12, 'so') >= 0;
+    // where every piece really is, not where its parent says
+    window.world = () => {
+      W.g.updateMatrixWorld(true);
+      return W.pcs.map(q =>
+        q.o
+          .getWorldPosition(new NS.T.Vector3())
+          .toArray()
+          .map(v => v.toFixed(2))
+          .join()
+      );
+    };
+    window.stood = world();
     r.solid = ray(W.x, W.z, W.y + 5.4);
     // one shot at a leg hurts it, one blast is one blow
     const L = W.leg[2],
@@ -138,6 +150,7 @@
     r.stays = W.st === 3 && P.q.twr > 0;
     NS.towerUp();
     r.up = [W.st, W.leg.every(L => L.on), W.col.every(c => !c.off), W.wr.every(c => c.off)];
+    r.where = world().filter((q, i) => q !== stood[i]).length;
     P.q.twr = 271;
     NS.updTower(0.03);
     r.again = [W.st, JSON.stringify(pose()) === JSON.stringify(was)];
@@ -153,7 +166,11 @@
   });
   console.log(JSON.stringify(b));
   ok('once Tallow is dead the wreck stays', b.stays);
-  ok('it can be put back up whole', b.up[0] === 0 && b.up.slice(1).every(Boolean), b.up);
+  ok(
+    'it can be put back up whole, every piece where it was',
+    b.up[0] === 0 && b.up.slice(1).every(Boolean) && !b.where,
+    [b.up, b.where]
+  );
   ok('a saved wreck comes back piece for piece', b.again[0] === 3 && b.again[1], b.again);
   ok(
     'while he lives they mend it, out of sight',

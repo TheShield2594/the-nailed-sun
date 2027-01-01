@@ -338,7 +338,7 @@ function gusBrief(n) {
   cutBrief(() => {
     sting('s_new');
     banner = { a: 'Three nails', b: 'Go for them in any order', t: 5 };
-    toast('M opens the map. The board outside the Last Call has paid work.', 8);
+    toast(kn('KeyM') + ' opens the map. The board outside the Last Call has paid work.', 8);
     for (const q of NAILS) (P.hint_ = P.hint_ || {})[['rail', 'glass', 'bone'][q.i]] = 1;
     save();
   });

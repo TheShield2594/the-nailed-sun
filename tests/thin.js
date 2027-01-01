@@ -53,6 +53,22 @@
       for (let i = 0; i < ix.length; i++) if (ix[i] >= n) return false;
       return true;
     });
+    // so does the wheel on the long scope, which enlarges the finished picture
+    P.guns = [N.mkGun('longrifle', 1, 0)];
+    P.cur = 0;
+    N.inp.aim = true;
+    e.p.set(-60, N.H(-60, 0), 0);
+    fr(3);
+    N.VS_.aim = 1;
+    const wheel = (n, dy) => {
+      for (let i = 0; i < n; i++) dispatchEvent(new WheelEvent('wheel', { deltaY: dy }));
+      for (let i = 0; i < 3; i++) (N.frame(0.03), (N.VS_.aim = 1));
+      return at(60);
+    };
+    r.lens = [wheel(9, 1), P.scz, wheel(9, -1), P.scz];
+    N.inp.aim = false;
+    N.VS_.aim = 0;
+    fr(3);
     // a scope brings it back
     const f = N.cam.fov;
     N.cam.fov = 6;
@@ -96,9 +112,25 @@
   ok('a little way off it is half', o.mid < o.near * 0.6 && o.mid > o.near * 0.15, o.mid);
   ok('far off it is a tenth or so', o.far < o.near * 0.2 && o.far > 300, o.far);
   ok('a scope brings the whole of it back', o.scope === o.near, o.scope);
+  ok('and so does turning its wheel', o.lens[0] < o.near && o.lens[2] === o.near && o.lens[3] === 4, o.lens);
   ok('it still has its bones, and no corner is missing', o.bones && o.inside);
   ok('people, animals and props in the whole county are much lighter', o.all[1] < o.all[0] * 0.6, o.all);
   ok('looking costs little', o.ms < 8, +o.ms.toFixed(2));
   ok('switched off, everything is whole again', o.whole === 0, o.whole);
+  // the skin of the great nails closes: the last strip starts where the first one did
+  const gap = await p.evaluate(() => {
+    let m = 0;
+    for (const [k, h] of [
+      [1, 1],
+      [4.6, 6.4]
+    ]) {
+      const a = NS.nailMesh(k, h).children[0].geometry.attributes;
+      for (let i = 0; i < a.position.count; i += 49)
+        for (const q of [a.position, a.color])
+          for (const g of ['getX', 'getY', 'getZ']) m = Math.max(m, Math.abs(q[g](i) - q[g](i + 48)));
+    }
+    return m;
+  });
+  ok('the great nails have no seam', gap === 0, gap);
   await end();
 })();

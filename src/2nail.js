@@ -26,6 +26,8 @@ function nailAt(y) {
     t = clamp((y - a[0]) / (b[0] - a[0]), 0, 1);
   return [lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 }
+// dents that go round and meet themselves: two flat patterns, one seen from the front and one from the side
+const nailN = (x, y, z, s) => (pn(x, y, 0, s) + pn(z + 31, y, 0, s + 40) - 1) * 0.75;
 // how far out the surface is in one direction
 function nailR(y, a, k, h, dent = 1) {
   const [w, o] = nailAt(y),
@@ -36,8 +38,8 @@ function nailR(y, a, k, h, dent = 1) {
     x = Math.cos(a),
     z = Math.sin(a),
     // hammer marks are as big as a hammer, however big the nail
-    d = pn(x * 2.2 * k + 7, y * 1.1 * h, z * 2.2 * k, 61) - 0.5,
-    e = pn(x * 5 * k, y * 2.6 * h, z * 5 * k + 3, 62) - 0.5;
+    d = nailN(x * 2.2 * k + 7, y * 1.1 * h, z * 2.2 * k, 61),
+    e = nailN(x * 5 * k, y * 2.6 * h, z * 5 * k + 3, 62);
   return Math.max(0, r + (dent * Math.min(w, 0.5) * (0.2 * d + 0.1 * e)) / Math.sqrt(k));
 }
 function nailMesh(k = 1, h = 1, seg = 48) {
@@ -59,7 +61,7 @@ function nailMesh(k = 1, h = 1, seg = 48) {
       q = new T.Color();
     Y.forEach((y, j) => {
       for (let i = 0; i <= seg; i++) {
-        const a = (i / seg) * TAU,
+        const a = ((i % seg) / seg) * TAU, // the last one is the first one again
           r = nailR(y, a, k, h, out ? 0.3 : 1) + out;
         p.push(Math.cos(a) * r * k, y * h, Math.sin(a) * r * k);
         u.push((i / seg) * Math.max(1, Math.round((3.4 * k) / tile)), (y * h) / (1.3 * tile));
@@ -97,11 +99,11 @@ function nailMesh(k = 1, h = 1, seg = 48) {
     m = new T.Mesh(
       skin(ys, 0, (q, y, a) => {
         const f = Math.abs(((a / (PI / 2)) % 1) - 0.5) * 2, // 0 on a corner, 1 in the middle of a side
-          s = pn(Math.cos(a) * 3 * k, y * 0.35 * h, Math.sin(a) * 3 * k, 63),
+          s = 0.5 + nailN(Math.cos(a) * 3 * k, y * 0.35 * h, Math.sin(a) * 3 * k, 63),
           // runs down from under the head, and creeps up from the sand
           w = 0.75 * ss(7, 12.2, y) + 0.8 * ss(5.5 / h, 3 / h, y - (3 / h) * 0.6) + 0.25;
         q.copy(iron).multiplyScalar(
-          0.75 + 0.5 * pn(Math.cos(a) * 6 * k, y * 1.4 * h, Math.sin(a) * 6 * k, 64)
+          0.75 + 0.5 * (0.5 + nailN(Math.cos(a) * 6 * k, y * 1.4 * h, Math.sin(a) * 6 * k, 64))
         );
         q.lerp(rust, clamp(ss(0.46, 0.68, s) * w, 0, 0.9));
         q.lerp(worn, 0.55 * ss(0.3, 0, f) * ss(0.35, 0.6, s) * (y < 12 ? 1 : 0));

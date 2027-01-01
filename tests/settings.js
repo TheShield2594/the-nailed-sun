@@ -98,6 +98,22 @@
     N.closeOv();
     o.old = tonic('KeyH');
     o.now = tonic('KeyY');
+    // everything on the screen that names a key names the new one
+    const cx = CanvasRenderingContext2D.prototype,
+      ft = cx.fillText,
+      saw = [];
+    cx.fillText = function (s) {
+      saw.push(String(s));
+      return ft.apply(this, arguments);
+    };
+    const at = { x: P.p.x, y: P.p.y + 1, z: P.p.z, r: 3, pr: 99, label: () => 'Test this', use() {} };
+    N.USE.push(at);
+    N.pause(false);
+    for (let i = 0; i < 4; i++) N.frame(0.02);
+    N.pause(true);
+    N.USE.splice(N.USE.indexOf(at), 1);
+    cx.fillText = ft;
+    o.prompt = saw.filter(s => /Test this/.test(s));
     down('KeyE');
     o.sun = !!N.inp.k.KeyQ;
     up('KeyE');
@@ -127,6 +143,11 @@
     'the new keys work and the old ones do not',
     K.old === 3 && K.now === 2 && K.sun && K.sunUp && K.hint === 'E',
     K
+  );
+  ok(
+    'and prompts name the new key',
+    K.prompt.length > 0 && K.prompt.every(s => s === 'Q  Test this'),
+    K.prompt
   );
   ok('every key can be put back', K.reset[0] === 'H' && K.reset[1] === 0, K.reset);
   ok('damaged key settings are ignored', K.good.join() === '2,0,0,0', K.good);

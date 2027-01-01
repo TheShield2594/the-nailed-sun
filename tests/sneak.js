@@ -62,6 +62,8 @@
       const g = NS.mkGun('repeater', 1, 0),
         hit = () => NS.dmgE(e, 10, { gun: g, true: 1 });
       o[k] = [hit(), hit(), e.st];
+      // being hit is not the same as being stuck behind something
+      o.stuck = e.bk || 0;
       S(2);
       o[k].push(hit());
     }
@@ -70,6 +72,7 @@
   const n = (a, b) => Math.abs(a - b) < 0.01;
   ok('from the front a shot does what it says', n(gun.front[0], 10) && gun.front[2] === 'fight', gun.front);
   ok('from behind it does double, for every pellet', n(gun.back[0], 20) && n(gun.back[1], 20), gun.back);
+  ok('and it does not send him round a wall that is not there', gun.stuck < 0.3, gun.stuck);
   ok('once he knows, no more', n(gun.back[3], 10), gun.back);
 
   const dig = await T(async () => {
@@ -129,9 +132,12 @@
     o.stays = !g.up;
     far();
     o.back = !near();
-    NS.P.nails++;
-    S(10);
-    o.notInFront = !g.up;
+    // gone and come back, and standing in it when the story moves on
+    // (pulling a nail would do, but it takes you to town)
+    NS.P.stage++;
+    S(10, () => (NS.P.hp = NS.P.max));
+    o.still = Math.round(Math.hypot(g.x - NS.P.p.x, g.z - NS.P.p.z));
+    o.notInFront = !g.up && o.still < g.R;
     far();
     o.returns = near();
     clear();

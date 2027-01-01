@@ -117,6 +117,19 @@
     a.pay.map(q => q.way)
   );
 
+  // a hall made late still has its boulders and picks, and they go out of sight with the rest of the mine
+  const props = await p.evaluate(() => {
+    const l = NS.scene.children.filter(
+      m =>
+        m.isInstancedMesh &&
+        m.boundingSphere &&
+        m.boundingSphere.center.x > 1070 &&
+        m.boundingSphere.center.x < 1195
+    );
+    return [l.length, l.filter(m => !NS.ugl().includes(m)).length];
+  });
+  ok('the halls have their props', props[0] > 4 && !props[1], props);
+
   const b = await p.evaluate(() => {
     const P = NS.P,
       r = {};
@@ -151,6 +164,33 @@
     NS.load(JSON.parse(JSON.stringify(s)));
     NS.updDeep();
     r.back = [NS.UG, NS.DP.on, P.dp.n, P.dp.c, P.dp.m, NS.DP.sm.length, P.dp.g.length, P.p.x > 1060];
+    // a good gun left on the floor of the hall is still there after a reload, and gone once you leave
+    const guns = () => NS.IT.filter(i => i.kind === 'gun' && i.p.x > 1060 && i.p.x < 1200);
+    NS.dropItem('gun', P.p.clone(), { gun: NS.mkGun('repeater', 3, 2), still: 1 });
+    const s2 = JSON.parse(JSON.stringify(NS.state()));
+    for (const i of guns()) NS.IT.splice(NS.IT.indexOf(i), 1);
+    NS.DP.on = 0;
+    NS.load(s2);
+    r.gun = [s2.gd.length, guns().length];
+    NS.updDeep();
+    r.gun.push(NS.DP.on, guns().length, !!(guns()[0] && NS.USE.includes(guns()[0].use)));
+    NS.dpGo(5);
+    r.gun.push(guns().length);
+    // sunstone that does not fit waits for room, through a save as well
+    P.dp.s = 3;
+    P.dp.c = 5;
+    P.bag.sun = 0;
+    const slots = P.slots;
+    P.slots = 0;
+    NS.dpUp();
+    r.sun = [P.bag.sun, P.q.dps, NS.state().q.dps];
+    NS.updDeep();
+    r.sun.push(P.bag.sun);
+    P.slots = slots + 5;
+    NS.updDeep();
+    r.sun.push(P.bag.sun, P.q.dps);
+    P.slots = slots;
+    NS.dpGo(1);
     // an old save knows nothing of it
     delete s.dp;
     NS.dpUp();
@@ -182,6 +222,12 @@
       b.back[7],
     b.back
   );
+  ok(
+    'a gun left lying down there survives a reload, but not leaving',
+    b.gun[1] === 1 && b.gun[2] === 4 && b.gun[3] === 1 && b.gun[4] && !b.gun[5],
+    b.gun
+  );
+  ok('sunstone waits until the pack has room', b.sun.join() === '0,3,3,0,3,0', b.sun);
   ok('an older save still loads', !b.old[0] && !b.old[1], b.old);
   await end();
 })();

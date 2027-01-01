@@ -653,9 +653,9 @@ const fromBehind = e =>
 function dmgE(e, d, o = {}) {
   if (e.dead || e.under) return 0;
   // every pellet of the same shot counts, not only the first
-  const bk = (o.gun || o.spade) && (e.bk === TIME || fromBehind(e));
+  const bk = (o.gun || o.spade) && (e.bkt === TIME || fromBehind(e));
   if (bk) {
-    e.bk = TIME;
+    e.bkt = TIME;
     d *= o.spade ? 3 : 2;
   }
   // a shovel from behind that ends it wakes nobody

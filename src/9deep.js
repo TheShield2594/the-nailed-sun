@@ -141,6 +141,8 @@ function dpMake(k) {
   for (const [x, z] of h.at.slice(0, 4))
     PW(B, 'picke_dirty_01', x + 1, fl(x + 1, z) + 0.05, z, x, 1, { rx: PI / 2 - 0.05 });
   B.done();
+  // the ones from the start of the game were laid out long ago, these are still waiting
+  flushProps();
   const cr = h.cry.map(([x, z], i) => crystal(MX + x, fl(x, z) - 0.05, z, 0.8 + 0.2 * (i % 3), 10));
   const o = { cr };
   // the list of what is only shown underground was made before this
@@ -252,12 +254,12 @@ function dpDrop(s) {
     if (i >= 0) a.splice(i, 1);
   }
 }
-function dpClear() {
+function dpClear(keep) {
   for (const s of [...DP.sm]) dpDrop(s);
   for (const e of DP.foes) if (E.includes(e)) removeE(e);
   DP.foes = [];
-  // what they dropped and nobody picked up stays with the level
-  for (let i = IT.length - 1; i >= 0; i--)
+  // what they dropped and nobody picked up stays with the level, unless this is a saved game coming back to it
+  for (let i = keep ? -1 : IT.length - 1; i >= 0; i--)
     if (IT[i].p.x > MX + 60 && IT[i].p.x < 1200) {
       const q = IT[i];
       scene.remove(q.m);
@@ -268,7 +270,7 @@ function dpClear() {
 }
 // n: the level. again: a saved game that was down there
 function dpGo(n, again) {
-  dpClear();
+  dpClear(again);
   if (!P.dp) P.dp = { n, c: 0, s: 0, g: [], m: 0 };
   if (!again) {
     P.dp.n = n;
@@ -354,7 +356,9 @@ function dpUp() {
   hideUp();
   if (d.c) {
     P.coin += d.c;
-    if (d.s) give('sun', d.s);
+    P.q.dps = (P.q.dps || 0) + d.s;
+    dpOwed();
+    if (P.q.dps) toast('Your pack has no room for all the sunstone. The rest comes when it does.', 7);
     d.g.forEach((q, i) => {
       let g = null;
       for (let k = 0; k < 40 && (!g || g.rar !== q); k++) g = rollGun(q, P.lv + 1);
@@ -367,6 +371,13 @@ function dpUp() {
   }
   save();
 }
+// sunstone that is yours but did not fit. P.q.dps is saved, so none of it is ever lost
+function dpOwed() {
+  while (P.q.dps > 0 && room('sun')) {
+    give('sun', 1, 1);
+    P.q.dps--;
+  }
+}
 // dead down there
 function dpLost() {
   if (!P.dp) return false;
@@ -377,6 +388,7 @@ function dpLost() {
   return true;
 }
 function updDeep() {
+  if (P.q.dps > 0 && !P.dead && mode === 'play') dpOwed();
   if (!P.dp || P.dead || CUT || mode !== 'play') return;
   // a saved game that was down there goes on where it was
   if (!DP.on && HAUL.done) dpGo(P.dp.n, true);
