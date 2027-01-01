@@ -93,6 +93,8 @@
     o.esc = [N.ov, row('KeyH').textContent];
     set('KeyH', 'KeyY');
     set('KeyQ', 'KeyE');
+    set('KeyF', 'KeyL');
+    set('KeyO', 'KeyN');
     o.shown = [row('KeyH').textContent, row('KeyQ').textContent, row('KeyE').textContent];
     o.kept = JSON.parse(localStorage['nailed-sun-set']).keys;
     N.closeOv();
@@ -111,9 +113,24 @@
     N.pause(false);
     for (let i = 0; i < 4; i++) N.frame(0.02);
     N.pause(true);
-    N.USE.splice(N.USE.indexOf(at), 1);
-    cx.fillText = ft;
     o.prompt = saw.filter(s => /Test this/.test(s));
+    // nothing to use, a mound to dig, and an omen waiting
+    const use = N.USE.splice(0),
+      had = [P.shovel, N.omens, N.cards],
+      mound = { x: P.p.x, z: P.p.z };
+    N.MOUNDS.unshift(mound);
+    P.shovel = 1;
+    N.omens = N.cards = 1;
+    saw.length = 0;
+    N.pause(false);
+    for (let i = 0; i < 4; i++) N.frame(0.02);
+    N.pause(true);
+    o.dig = [...new Set(saw.filter(s => /Dig$/.test(s)))];
+    o.omen = [...new Set(saw.filter(s => /omen is waiting/.test(s)))];
+    N.MOUNDS.splice(N.MOUNDS.indexOf(mound), 1);
+    [P.shovel, N.omens, N.cards] = had;
+    N.USE.push(...use.filter(u => u !== at));
+    cx.fillText = ft;
     down('KeyE');
     o.sun = !!N.inp.k.KeyQ;
     up('KeyE');
@@ -149,6 +166,8 @@
     K.prompt.length > 0 && K.prompt.every(s => s === 'Q  Test this'),
     K.prompt
   );
+  ok('so does the one for digging', K.dig.join() === 'L  Dig', K.dig);
+  ok('and the one for an omen', K.omen.join() === 'N  An omen is waiting', K.omen);
   ok('every key can be put back', K.reset[0] === 'H' && K.reset[1] === 0, K.reset);
   ok('damaged key settings are ignored', K.good.join() === '2,0,0,0', K.good);
   const big = await p.evaluate(() => {
