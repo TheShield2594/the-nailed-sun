@@ -200,7 +200,8 @@ function happens(node, call) {
       if (n.callee.type !== 'Super') walk(n.callee, sc);
       for (const a of n.arguments) walk(a, sc);
       callee(n.callee, sc);
-      if (now) for (const a of n.arguments) callee(a, sc);
+      // a class handed over is only data
+      if (now) for (const a of n.arguments) if (FN.test(a.type) || a.type === 'Identifier') callee(a, sc);
     } else if (t === 'MemberExpression') {
       walk(n.object, sc);
       if (n.computed) walk(n.property, sc);
