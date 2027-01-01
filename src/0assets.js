@@ -686,6 +686,7 @@ class Person {
     s.updateMatrixWorld(true);
     this.ah = this.b.L_Foot ? this.pos('L_Foot', _a).y : 0.08;
     if (DRESS[kind] && !o.mat && !o.matf) for (const m of this.mesh) dressUp(this, m, DRESS[kind]);
+    if (EYES[kind] && !o.mat && !o.matf) faceUp(this, kind);
     bodyBall('p', s, this.mesh);
   }
   // cloth lags behind the body and swings through when it stops
@@ -750,6 +751,7 @@ class Person {
       if (CSP[k]) this.act[k].setEffectiveTimeScale(rs * clamp(sp / CSP[k], 0.6, 1.9));
     }
     this.mix.update(dt);
+    this.blink(dt, /sleep|lie/.test(idle));
     if (Math.abs(this.leg) > 0.02) this.twist(-this.leg);
     this.sway(dt);
   }

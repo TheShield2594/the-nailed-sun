@@ -264,11 +264,12 @@ function arenaInit() {
         toast('The water puts him out. For a moment he is only a man.', 4);
       } else toast('He was not under it', 2);
       later(26, () => {
-        WTK.on = true;
+        WTK.on = TWR.st < 2;
       });
     }
   };
   SHT.push(WTK);
+  towerInit();
   // glass that comes up out of the orchard floor
   const c = ARENA.vitrine;
   for (let i = 0; i < 9; i++) {
@@ -479,7 +480,10 @@ function updRooms(dt) {
             Z = c.z + Math.sin(a) * 18.5;
           if (i % 5 !== 0) POOLS.push({ p: new V3(X, flr(X, Z) + 0.05, Z), t: 36, r: 2 });
         }
-        after(2, () => toast('There is a water tower by the station. It is still full.', 6));
+        if (TWR.st < 2)
+          after(2, () =>
+            toast('There is a water tower by the station. It is still full, on four thin legs.', 6)
+          );
       }
     }
     if (b.t === 'vitrine' && b.rg && !b.mz) {

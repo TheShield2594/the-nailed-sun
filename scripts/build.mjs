@@ -6,6 +6,7 @@ import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { early, canCheck } from './early.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const at = (...p) => path.join(ROOT, ...p);
@@ -165,6 +166,10 @@ try {
 } catch (e) {
   fail('the files clash with each other. ' + e.message);
 }
+if (canCheck) {
+  const l = early(order.map((name, i) => ({ name, code: code[i] })));
+  if (l.length) fail('names used before they exist:\n  ' + l.join('\n  '));
+} else console.log('Names used too early were not looked for: run npm install first.');
 if (/<\/script/i.test(all)) fail('the code contains "</script", which would end the page early');
 
 if (checkOnly) {

@@ -644,11 +644,26 @@ function hitE(e, o, d, max) {
   }
   return best;
 }
+// not fighting yet, and looking the other way. They pray facing the sun, so that is along their shadow
+const fromBehind = e =>
+  !e.boss &&
+  !e.fake &&
+  e.st !== 'fight' &&
+  Math.abs(angD(Math.atan2(e.p.x - P.p.x, e.p.z - P.p.z), e.yaw)) > 1.75;
 function dmgE(e, d, o = {}) {
   if (e.dead || e.under) return 0;
-  e.aw = 1;
-  e.lk.copy(P.p);
-  alertE(e, true);
+  // every pellet of the same shot counts, not only the first
+  const bk = (o.gun || o.spade) && (e.bkt === TIME || fromBehind(e));
+  if (bk) {
+    e.bkt = TIME;
+    d *= o.spade ? 3 : 2;
+  }
+  // a shovel from behind that ends it wakes nobody
+  if (!(bk && o.spade && d >= e.hp)) {
+    e.aw = 1;
+    e.lk.copy(P.p);
+    alertE(e, true);
+  } else o.hush = 1;
   if (o.at) e.hit = o.at.clone();
   e.hd = o.d || o.kick || null;
   const p = _r1.set(e.p.x, e.p.y + (e.fly || 0) + 1.1 * e.s, e.p.z);
@@ -688,6 +703,14 @@ function dmgE(e, d, o = {}) {
     e.v.z += o.kick.z;
   }
   dmgNum(o.at || p, d, o.head, im < 1);
+  if (bk && e.bkw !== TIME) {
+    e.bkw = TIME;
+    dmgNum(_r2.set(e.p.x, e.p.y + 2.1 * e.s, e.p.z), 0, 0, 0, 'From behind');
+    if (!P.q.bk) {
+      P.q.bk = 1;
+      toast('From behind, a gun does double and the shovel does triple. The shovel wakes nobody.', 7);
+    }
+  }
   if (!o.quiet) SFX.hit(o.head && im === 1);
   if (im < 1) SFX.tink(e.p);
   if (o.gun && o.gun.a.includes('thirst')) heal(d * 0.06);
@@ -856,7 +879,7 @@ function explode(p, r, d, o = {}) {
   shake = Math.max(shake, clamp(1.3 - pd / 22, 0, 1));
   const pu = p.clone();
   pu.y = Math.max(pu.y, H(p.x, p.z) + 0.5);
-  if ((o.enemy || o.both) && pd < r + 0.5 && los(pu, pc)) hurtP(d * (1 - (0.6 * pd) / (r + 0.5)), p);
+  if ((o.enemy || o.both) && pd < r + 0.5 && los(pu, pc)) hurtP(d * (1 - (0.6 * pd) / (r + 0.5)), p, 1);
   if (!o.enemy)
     for (const e of [...E]) {
       const k = e.p.distanceTo(p);
@@ -911,7 +934,7 @@ function updPools(dt) {
       q.h = (q.h || 0) - dt;
       if (q.h <= 0) {
         q.h = 0.4;
-        hurtP(5, q.p);
+        hurtP(5, q.p, 1);
       }
     }
   }
@@ -970,7 +993,8 @@ function clearW(ax, az, bx, bz, w = 0) {
     y = Math.max(ya, yb) + 0.95;
   if (Math.abs(ya - yb) > l * 1.05) return false;
   if (!w) return rayCol(ax, y, az, ux, 0, uz, l, 'so') < 0;
-  for (const s of [-w, w]) if (rayCol(ax - uz * s, y, az + ux * s, ux, 0, uz, l, 'so') >= 0) return false;
+  // the middle as well: a shoulder that starts inside a wall does not feel it
+  for (const s of [0, -w, w]) if (rayCol(ax - uz * s, y, az + ux * s, ux, 0, uz, l, 'so') >= 0) return false;
   return true;
 }
 function route(x0, z0, x1, z1) {

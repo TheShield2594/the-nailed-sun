@@ -344,6 +344,8 @@ class Batch {
   }
 }
 const _cy = {};
+// the railway water tower, see 9tower
+const TWR = { col: [] };
 function cylG(a, b, h, s = 12, open = false) {
   const k = [a, b, h, s, open].join();
   return _cy[k] || (_cy[k] = new T.CylinderGeometry(a, b, h, s, 1, open));
@@ -1806,48 +1808,13 @@ function town() {
   B.done();
   return wagon;
 }
-function nailGeo() {
-  return new T.LatheGeometry(
-    [
-      [0, 0],
-      [0.04, 0],
-      [0.5, 6],
-      [0.62, 8],
-      [0.62, 12.2],
-      [1.5, 12.5],
-      [1.65, 13],
-      [1.4, 13.6],
-      [0.6, 13.9],
-      [0, 13.9]
-    ].map(p => new T.Vector2(p[0], p[1])),
-    6
-  );
-}
 const NAILS = [];
 function mkNail(i, k, ox = 0, oz = 0) {
   const s = SITES[k],
     x = s.x + ox,
     z = s.z + oz,
     g = new T.Group();
-  const m = new T.Mesh(
-    nailGeo(),
-    new T.MeshStandardMaterial({
-      color: 0x1c1a1e,
-      metalness: 0.85,
-      roughness: 0.38,
-      envMapIntensity: 1.2,
-      flatShading: true
-    })
-  );
-  m.castShadow = m.receiveShadow = true;
-  g.add(m);
-  const v = new T.Mesh(new T.TorusGeometry(0.7, 0.07, 6, 6), MAT.glow);
-  v.rotation.x = PI / 2;
-  v.position.y = 8.2;
-  g.add(v);
-  const v2 = v.clone();
-  v2.position.y = 11.8;
-  g.add(v2);
+  g.add(nailMesh());
   g.position.set(x, s.h - 3, z);
   scene.add(g);
   const c = addCol(x, s.h + 5, z, 0.55, 6, 0.55, 0.3);
@@ -1968,11 +1935,15 @@ function outer(wagon) {
         }
       })
     );
-    B.cyl('wood', 2, 2.1, 3.4, -15, 5.4, 14, 0x8a6a4c, { seg: 22, col: 1 });
-    for (const x of [-1, 1])
-      for (const z of [-1, 1])
-        B.box('wood', 0.28, 3.7, 0.28, -15 + x * 1.4, 1.85, 14 + z * 1.4, 0x7a5a40, {});
-    B.geo('wood', new T.ConeGeometry(2.4, 1.2, 22), -15, 7.7, 14, 0x5d4a40);
+    // the water tower is made of pieces, in 9tower: here only what is solid, the tank first and then the legs
+    TWR.col.push(B.col(-15, 5.4, 14, 1.75, 1.7, 1.75, { wood: true }));
+    for (const [x, z] of [
+      [1, 1],
+      [1, -1],
+      [-1, -1],
+      [-1, 1]
+    ])
+      TWR.col.push(B.col(-15 + x * 1.4, 1.85, 14 + z * 1.4, 0.14, 1.85, 0.14, { wood: true }));
     for (const [x, z] of [
       [9, 8],
       [10, 9],
@@ -2182,7 +2153,7 @@ function outer(wagon) {
         { ry: -a + hsh(i, 3) }
       );
     }
-    B.cyl('rock', 14, 15, 0.5, 0, 0.1, 0, 0x6a5c58, { seg: 40, uv: [8, 8] });
+    dialFloor(B, 0.36);
     B.col(0, 0.1, 0, 11, 0.25, 11, { sh: false });
     for (const q of [-1, 1])
       (PW(B, 'gothic_statue', q * 7, 0.35, 8, 0, 1.6), B.col(q * 7, 1.6, 8, 0.9, 1.4, 0.9));
@@ -2191,20 +2162,8 @@ function outer(wagon) {
     B.col(0, 0.75, 6.6, 0.55, 0.4, 1);
     for (let i = 0; i < 14; i++)
       F.lantern(B, Math.cos((i * TAU) / 14) * 9.5, 0.35, Math.sin((i * TAU) / 14) * 9.5);
-    const g = nailGeo();
-    g.scale(4.6, 6.4, 4.6);
-    const m = new T.Mesh(
-      g,
-      new T.MeshStandardMaterial({
-        color: 0x17151a,
-        metalness: 0.85,
-        roughness: 0.36,
-        envMapIntensity: 1.25,
-        flatShading: true
-      })
-    );
+    const m = nailMesh(4.6, 6.4, 64);
     m.position.set(s.x, s.h - 14, s.z);
-    m.castShadow = m.receiveShadow = true;
     scene.add(m);
     WORLD.spire = m;
     B.col(0, 10, 0, 1.9, 12, 1.9);

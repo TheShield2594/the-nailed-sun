@@ -68,8 +68,92 @@ function bladeG(n, seg, w0, seed) {
   g.setIndex(ix);
   return g;
 }
+/* the clumps at your feet: thin blades that rise, bend over and droop, some snapped, some with a head of seed.
+   Each is folded along the middle, so that one half catches the light and the other does not */
+function nearG(n, seed) {
+  const p = [],
+    nn = [],
+    c = [],
+    ix = [],
+    r = rng(seed);
+  const put_ = (x, y, z, nx, nz, v, k) => {
+    p.push(x, y, z);
+    nn.push(nx, 0.8, nz);
+    c.push(v * 1.02, v * (0.99 - 0.09 * k), v * (0.92 - 0.2 * k));
+    return p.length / 3 - 1;
+  };
+  for (let i = 0; i < n; i++) {
+    const a = r() * TAU,
+      ca = Math.cos(a),
+      sa = Math.sin(a),
+      l = 0.4 + r() * 0.62,
+      bend = 0.16 + r() * r() * 0.75,
+      w = 0.0065 + r() * 0.0045,
+      R0 = 0.24 * Math.sqrt(r()),
+      b0 = r() * TAU,
+      x = Math.cos(b0) * R0,
+      z = Math.sin(b0) * R0,
+      tn = 0.72 + r() * 0.5,
+      snap = r() < 0.16 ? 0.45 + r() * 0.3 : 2,
+      seg = 4;
+    let o = -1;
+    for (let k = 0; k <= seg; k++) {
+      const t = k / seg,
+        // past the break it hangs
+        u = Math.min(t, snap),
+        d = bend * u * u + (t > snap ? (t - snap) * 0.5 : 0),
+        y = l * (u - 0.3 * bend * u * u * u) - (t > snap ? (t - snap) * l * 0.55 : 0),
+        v = lerp(0.3, 1.2, Math.pow(t, 0.8)) * tn,
+        q = w * (1 - 0.8 * t * t);
+      if (k === seg) {
+        const e = put_(x + ca * d, y, z + sa * d, ca * 0.3, sa * 0.3, v, 1 - t);
+        ix.push(o, o + 1, e);
+        continue;
+      }
+      const e = put_(
+        x + ca * d - sa * q,
+        y,
+        z + sa * d + ca * q,
+        ca * 0.2 - sa * 0.6,
+        sa * 0.2 + ca * 0.6,
+        v * 1.12,
+        1 - t
+      );
+      put_(
+        x + ca * d + sa * q,
+        y,
+        z + sa * d - ca * q,
+        ca * 0.2 + sa * 0.6,
+        sa * 0.2 - ca * 0.6,
+        v * 0.8,
+        1 - t
+      );
+      if (k) ix.push(o, o + 1, e, o + 1, e + 1, e);
+      o = e;
+    }
+    // spikelets, close along the stalk, on the ones that stand
+    if (snap > 1 && r() < 0.35)
+      for (let k = 0; k < 5; k++) {
+        const at = t => [x + ca * bend * t * t, l * (t - 0.3 * bend * t * t * t), z + sa * bend * t * t],
+          s = (k % 2 ? 1 : -1) * 0.009,
+          e = at(0.74 + k * 0.055),
+          m = at(0.755 + k * 0.055),
+          h = at(0.81 + k * 0.055),
+          o = put_(...e, ca * 0.3, sa * 0.3, 1.05 * tn, 0);
+        put_(m[0] - sa * s, m[1], m[2] + ca * s, ca * 0.3, sa * 0.3, 1.3 * tn, 0);
+        put_(h[0] - sa * s * 0.5, h[1], h[2] + ca * s * 0.5, ca * 0.3, sa * 0.3, 1.4 * tn, 0);
+        ix.push(o, o + 1, o + 2);
+      }
+  }
+  const g = new T.BufferGeometry();
+  g.setAttribute('position', new T.Float32BufferAttribute(p, 3));
+  g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3));
+  g.setAttribute('color', new T.Float32BufferAttribute(c, 3));
+  g.setIndex(ix);
+  return g;
+}
 function grassInit() {
-  gG = [bladeG(22, 3, 0.0125, 5), bladeG(13, 2, 0.026, 6), bladeG(8, 1, 0.06, 7)];
+  gG = [nearG(20, 5), bladeG(13, 2, 0.026, 6), bladeG(8, 1, 0.06, 7)];
   gMt = new T.MeshStandardMaterial({
     vertexColors: true,
     side: T.DoubleSide,

@@ -725,7 +725,7 @@ function zipOn(z) {
   tone(900, 0.2, 0.05, 'triangle', 1300);
   if (!P.q.zip) {
     P.q.zip = 1;
-    toast(inp.touch ? 'Jump to let go.' : 'Space to let go. You can shoot from here.', 4);
+    toast(inp.touch ? 'Jump to let go.' : kn('Space') + ' to let go. You can shoot from here.', 4);
   }
 }
 function updZip(dt) {

@@ -30,7 +30,9 @@ const TI = {
   out: 0,
   used: 0
 };
-const SETK = 'nailed-sun-set';
+const SETK = 'nailed-sun-set',
+  TSIZE = [1, 1.15, 1.3],
+  textSize = () => document.documentElement.style.setProperty('--ts', OPT.ts);
 try {
   const s = JSON.parse(localStorage.getItem(SETK) || 'null');
   if (s) {
@@ -40,8 +42,11 @@ try {
     OPT.inv = s.inv ? 1 : 0;
     if (s.shk >= 0 && s.shk <= 1) OPT.shk = +s.shk;
     OPT.spd = s.spd ? 1 : 0;
+    if (TSIZE.includes(+s.ts)) OPT.ts = +s.ts;
+    OPT.keys = goodKeys(s.keys);
   }
 } catch (e) {}
+textSize();
 const keepSet = () => {
   try {
     localStorage.setItem(SETK, JSON.stringify({ sens, vol, ...OPT }));
@@ -271,8 +276,9 @@ const TD = {
       : HASSAVE
         ? 'Wake up in the ground again, and lose the saved game.'
         : 'It has been ten past four on Thursday for forty years. The cult that stopped the sun cannot be hurt while it shines on them. So take hold of it, and move it.',
-  tset: () => 'Look speed, sound, graphics and aiming.',
-  tkey: () => (inp.touch ? 'Where your thumbs go.' : 'Mouse and keyboard, or a controller.'),
+  tset: () => 'Look speed, sound, text size, graphics and aiming.',
+  tkey: () =>
+    inp.touch ? 'Where your thumbs go.' : 'Mouse and keyboard, or a controller. Every key can be changed.',
   tcred: () => 'Everyone whose work is in this desert.'
 };
 const NUMW = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'];
@@ -386,7 +392,7 @@ function tiEnd() {
   $('tp').innerHTML = '';
 }
 function tiKey(e) {
-  const c = e.code;
+  const c = kc(e.code);
   tiWake();
   if (['ArrowDown', 'KeyS', 'ArrowUp', 'KeyW'].includes(c)) {
     e.preventDefault();
@@ -420,6 +426,11 @@ const PANE = {
         ['1', 'Inverted']
       ],
       String(OPT.inv)
+    )}${seg(
+      'Text size',
+      'ts',
+      TSIZE.map((v, i) => [String(v), ['Normal', 'Large', 'Larger'][i]]),
+      String(OPT.ts)
     )}${seg(
       'Graphics',
       'ql',
@@ -459,7 +470,17 @@ const PANE = {
           )
     }</div>`,
   keys: () =>
-    `<h2>Controls</h2><dl class="ks">${(inp.touch ? TKEYS : KEYS).map(k => `<dt>${k[0]}</dt><dd>${k[1]}</dd>`).join('')}</dl>`,
+    `<h2>Controls</h2>${inp.touch ? '' : '<p class="nt" id="kq" aria-live="polite">Choose a key to change it.</p>'}<dl class="ks">${(inp.touch
+      ? TKEYS
+      : KEYS
+    )
+      .map(
+        k =>
+          `<dt>${Array.isArray(k[0]) ? k[0].map(c => `<button class="kb" data-a="key" data-k="${c}" aria-label="${esc(k[1])}: ${esc(kn(c))}. Change">${esc(kn(c))}</button>`).join('') : k[0]}</dt><dd>${k[1]}</dd>`
+      )
+      .join(
+        ''
+      )}</dl>${inp.touch ? '' : `<button class="kr" data-a="keys0" ${Object.keys(OPT.keys).length ? '' : 'hidden'}>Put every key back</button>`}`,
   cred: () => `<h2>Credits</h2><div class="cr">${CREDITS.map(p => `<p>${p}</p>`).join('')}</div>`
 };
 const fillR = o => {
@@ -482,7 +503,69 @@ function setIn(e) {
     keepSet();
   }
 }
+// changing a key: press the button, then the new key
+let keyW = null;
+const keyShow = b => {
+  const at = b.closest('.ks,.pn,#tp>div'),
+    box = at.closest('.pn,#tp>div') || at;
+  for (const q of box.querySelectorAll('.kb')) {
+    q.textContent = kn(q.dataset.k);
+    q.setAttribute(
+      'aria-label',
+      q.closest('dt').nextSibling.textContent + ': ' + kn(q.dataset.k) + '. Change'
+    );
+    q.classList.toggle('on', !!keyW && q.dataset.k === keyW.c);
+  }
+  box.querySelector('.kr').hidden = !Object.keys(OPT.keys).length;
+  return box.querySelector('#kq');
+};
+function keyAsk(b) {
+  keyW = { c: b.dataset.k, b };
+  keyShow(b).textContent = 'Press the new key. Escape leaves it as it was.';
+  b.textContent = '...';
+}
+function keyBack(b) {
+  OPT.keys = {};
+  keyW = null;
+  keepSet();
+  keyShow(b).textContent = 'Every key is back where it started.';
+}
+addEventListener(
+  'keydown',
+  e => {
+    if (!keyW) return;
+    if (!keyW.b.isConnected) {
+      keyW = null;
+      return;
+    }
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat) return;
+    const { c, b } = keyW,
+      was = kc(e.code),
+      esc_ = e.code === 'Escape';
+    if (!esc_ && !setKey(c, e.code)) {
+      $('kq').textContent = 'That key is taken for good. Press another.';
+      return;
+    }
+    keyW = null;
+    inp.k = {};
+    keepSet();
+    const o = !esc_ && was !== c && KEYS.some(k => Array.isArray(k[0]) && k[0].includes(was));
+    keyShow(b).textContent = esc_
+      ? 'Choose a key to change it.'
+      : o
+        ? `Done. The two have changed places: the other one is now ${kn(was)}.`
+        : 'Done.';
+  },
+  true
+);
 const SEGA = {
+  ts: v => {
+    OPT.ts = +v;
+    textSize();
+    keepSet();
+  },
   ql: v => {
     tick.man = 1;
     setQ(v);
@@ -534,7 +617,9 @@ function segGo(b) {
   $('tp').addEventListener('click', e => {
     const b = e.target.closest('button');
     if (!b) return;
-    if (b.dataset.a) segGo(b);
+    if (b.dataset.a === 'key') keyAsk(b);
+    else if (b.dataset.a === 'keys0') keyBack(b);
+    else if (b.dataset.a) segGo(b);
     else if (b.dataset.t === 'x') tiPane(null);
     else if (b.dataset.t === 'new') tiGo(null);
   });
@@ -573,6 +658,7 @@ const LT = [
   'Dig where the ground is raised. Dig where a map tells you to. Dig where somebody has written that you should not.',
   'The dead of Vesper come out at night. They are better company than the living.',
   'Rattlesnakes warn you once.',
+  'They pray facing the sun. Their shadows point at where they are not looking.',
   'Mirrors throw sunlight. So can you, if you turn the mirror.',
   'Crouch, and he will take longer to be sure of you.',
   'Mend something in town and somebody will thank you for it.',

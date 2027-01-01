@@ -73,35 +73,43 @@ Person.prototype.feet = function (base, dt, w = 1) {
       A = f.A;
     this.pos(S + '_Thigh', Hp);
     this.pos(S + '_Calf', Kn);
-    const a = Hp.distanceTo(Kn),
+    let a = Hp.distanceTo(Kn),
       c = Math.hypot(Kn.x - A.x, Kn.y - A.y - F.o, Kn.z - A.z);
     tg.set(lerp(A.x, f.x, f.k), A.y + f.d - sk, lerp(A.z, f.z, f.k));
     D.subVectors(tg, Hp);
-    const l0 = D.length() || 1e-4,
-      L = clamp(l0, Math.abs(a - c) + 0.12 * s, (a + c) * 0.998);
+    const l0 = D.length() || 1e-4;
     D.multiplyScalar(1 / l0);
-    // the knee keeps bending the way it already bends, and never backwards
-    pl.subVectors(Kn, Hp);
-    pl.addScaledVector(D, -pl.dot(D));
-    const fx = -Math.sin(this.root.parent.rotation.y),
-      fz = -Math.cos(this.root.parent.rotation.y);
-    if (pl.x * fx + pl.z * fz < 0.01 * s) {
-      pl.x += fx * 0.06 * s;
-      pl.z += fz * 0.06 * s;
-      pl.addScaledVector(D, -pl.dot(D));
-    }
-    pl.normalize();
-    const co = clamp((a * a + L * L - c * c) / (2 * a * L), -1, 1);
-    k2.copy(Hp)
-      .addScaledVector(D, a * co)
-      .addScaledVector(pl, a * Math.sqrt(1 - co * co));
-    tg.copy(Hp).addScaledVector(D, L);
     ft.getWorldQuaternion(FTq[0]);
-    point(th, cf, pl.subVectors(k2, Hp), w);
-    th.updateWorldMatrix(false, true);
-    this.pos(S + '_Calf', Kn);
-    point(cf, ft, pl.subVectors(tg, Kn), w);
-    cf.updateWorldMatrix(false, true);
+    // bodies are stretched to be stout or thin, so a bone is longer one way than another: aim, measure, aim again
+    for (let i = 0; i < 3; i++) {
+      if (i) {
+        a = Hp.distanceTo(this.pos(S + '_Calf', Kn));
+        c = Kn.distanceTo(this.pos(S + '_Foot', k2));
+      }
+      const L = clamp(l0, Math.abs(a - c) + 0.12 * s, (a + c) * 0.998);
+      // the knee keeps bending the way it already bends, and never backwards
+      pl.subVectors(Kn, Hp);
+      pl.addScaledVector(D, -pl.dot(D));
+      const fx = -Math.sin(this.root.parent.rotation.y),
+        fz = -Math.cos(this.root.parent.rotation.y);
+      if (pl.x * fx + pl.z * fz < 0.01 * s) {
+        pl.x += fx * 0.06 * s;
+        pl.z += fz * 0.06 * s;
+        pl.addScaledVector(D, -pl.dot(D));
+      }
+      pl.normalize();
+      const co = clamp((a * a + L * L - c * c) / (2 * a * L), -1, 1);
+      k2.copy(Hp)
+        .addScaledVector(D, a * co)
+        .addScaledVector(pl, a * Math.sqrt(1 - co * co));
+      tg.copy(Hp).addScaledVector(D, L);
+      point(th, cf, pl.subVectors(k2, Hp), w);
+      th.updateWorldMatrix(false, true);
+      this.pos(S + '_Calf', Kn);
+      point(cf, ft, pl.subVectors(tg, Kn), w);
+      cf.updateWorldMatrix(false, true);
+      if (w < 1 || this.pos(S + '_Foot', k2).distanceTo(tg) < 0.004) break;
+    }
     // the sole keeps its angle, plus the slope under it
     const e = 0.13 * s,
       g0 = groundY(tg.x, tg.z);
@@ -170,3 +178,86 @@ function dressUp(per, m, k) {
   m.material = c;
   m.customDepthMaterial = d;
 }
+/* Faces. The modelled heads have no eyelids, so one is painted over each eye when they blink.
+   Where the eyes are in the model at rest: [x, y] of each, in metres, and the skin just below them */
+const EYES = {
+    gus: [-0.0375, 1.6226, 0.036, 1.6214, 0xbd877a],
+    abel: [-0.0375, 1.6995, 0.036, 1.6995, 0xb98b7b],
+    edda: [-0.03, 1.563, 0.0285, 1.5645, 0x9f7c71],
+    wick: [-0.03, 1.6319, 0.0345, 1.6316, 0xb88479],
+    moss: [-0.0351, 1.7596, 0.0306, 1.7596, 0x8f5746],
+    mae: [-0.0315, 1.539, 0.033, 1.5414, 0xc6907c],
+    june: [-0.036, 1.5976, 0.0375, 1.5955, 0xa77455]
+  },
+  LIDF = `#include <map_fragment>
+if(uLid.x>0.&&vLid.z>0.){float s=vLid.x<0.?0.:1.;vec2 d=(vLid.xy-mix(uEye.xy,uEye.zw,s))/vec2(.0148,.0074);
+float e=1.1-1.55*uLid.x,i=1.-smoothstep(.55,1.05,length(d)),l=(d.y+.25*d.x*d.x-e)/.2,c=smoothstep(.8,1.,uLid.x);
+diffuseColor.rgb=mix(diffuseColor.rgb,uSkin*(.74+.08*d.y),i*max(c,smoothstep(-.1,.1,d.y-e)));diffuseColor.rgb*=1.-.62*i*exp(-l*l);}`;
+function faceHook(q) {
+  if (this.userData.U) dressHook.call(this, q);
+  else T.GHOOK.call(this, q);
+  Object.assign(q.uniforms, this.userData.F);
+  q.vertexShader = q.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vLid;')
+    .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLid=position;');
+  q.fragmentShader = q.fragmentShader
+    .replace(
+      '#include <common>',
+      '#include <common>\nvarying vec3 vLid;uniform vec4 uEye;uniform vec3 uSkin;uniform vec2 uLid;'
+    )
+    .replace('#include <map_fragment>', LIDF);
+}
+function faceUp(per, kind) {
+  const [a, b, c, d, k] = EYES[kind];
+  per.lid = { v: new T.Vector2(0, 0), t: rand(0.5, 4) };
+  for (const m of per.mesh) {
+    const q = per.own.includes(m.material) ? m.material : m.material.clone();
+    if (!per.own.includes(q)) per.own.push(q);
+    q.userData.F = {
+      uEye: { value: new T.Vector4(a, b, c, d) },
+      uSkin: { value: new T.Color(k) },
+      uLid: { value: per.lid.v }
+    };
+    q.onBeforeCompile = faceHook;
+    q.customProgramCacheKey = () => (q.userData.U ? 'face1' : 'face0');
+    q.needsUpdate = true;
+    m.material = q;
+  }
+}
+// a blink takes a sixth of a second, and now and then there are two
+Person.prototype.blink = function (dt, shut) {
+  const l = this.lid;
+  if (!l) return;
+  l.t -= dt;
+  if (l.t < -0.17) l.t = Math.random() < 0.15 ? 0.12 : rand(1.8, 6);
+  const k = l.t < 0 ? 1 - Math.abs(l.t / 0.085 + 1) : 0;
+  l.v.x = shut ? damp(l.v.x, 1, 6, dt) : clamp(k * 1.25, 0, 1);
+};
+// turn the head: a to the left, b upwards. The neck takes a third of it
+Person.prototype.headTo = function (a, b) {
+  const B = this.b,
+    y = this.root.parent ? this.root.parent.rotation.y : 0;
+  if (!B.Neck || !B.Head) return;
+  B.Neck.parent.updateWorldMatrix(true, false);
+  for (const [n, k] of [
+    ['Neck', 0.35],
+    ['Head', 0.65]
+  ]) {
+    const q = B[n],
+      s = (q.userData.hd = q.userData.hd || { was: new T.Quaternion(), out: new T.Quaternion() });
+    // a clip that holds still does not write the bone again, so the last turn would still be in it
+    if (q.quaternion.equals(s.out)) q.quaternion.copy(s.was);
+    else s.was.copy(q.quaternion);
+    q.parent.updateWorldMatrix(false, false);
+    q.parent.getWorldQuaternion(_qa);
+    _qb.copy(_qa).invert();
+    _qc.setFromAxisAngle(UPV, a * k);
+    HDq.setFromAxisAngle(HDv.set(Math.cos(y), 0, -Math.sin(y)), b * k);
+    q.quaternion.premultiply(_qa).premultiply(HDq).premultiply(_qc).premultiply(_qb);
+    s.out.copy(q.quaternion);
+    q.updateMatrix();
+    q.updateWorldMatrix(false, false);
+  }
+};
+const HDq = new T.Quaternion(),
+  HDv = new V3();

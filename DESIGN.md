@@ -46,7 +46,7 @@ You see something odd, go and look, move the sun to get in or to see what is hid
 | Second | Step into any shade you can see |
 | Third | Throw a lance of sunlight |
 
-**Fighting.** Cultists standing in sunlight take 70% less damage. Six kinds of gun, reloaded by hand, plus a shovel. Enemies must see you before they fight: they need a clear line, an angle and time. Noise brings them to look and does not give you away.
+**Fighting.** Cultists standing in sunlight take 70% less damage. Six kinds of gun, reloaded by hand, plus a shovel. Enemies must see you before they fight: they need a clear line, an angle and time. Noise brings them to look and does not give you away. They pray facing the sun, so their backs are along their shadows: from behind a gun does double, the shovel triple, and a shovel that ends it is silent. A camp you clear stays empty until the story takes a step.
 
 **The Unsetting**
 
@@ -62,6 +62,7 @@ You see something odd, go and look, move the sun to get in or to see what is hid
 **Rewards.** They should feel earned, readable and finite.
 
 - Loot has five tiers: Worn, Fine, Blessed, Sainted, Relic. Each differs in colour, height, rings to count and sound, so colour is never the only sign.
+- Some are on show long before they can be had: a gun behind glass, a dead man's hat, a door that wants three nails. Each says plainly what it is waiting for.
 - 19 named guns, each with a rule of its own and one line about it. Never just bigger numbers.
 - An omen at each level: pick one of three. One suits how you play and says why, one usually does not, one is chance.
 - The Finds page shows outlines of what is missing. Half of a big set gives a reward and hints for the rest, so nobody needs a website to finish.
@@ -74,6 +75,8 @@ You see something odd, go and look, move the sun to get in or to see what is hid
 A square of desert about 760 m across, with the town of Vesper in the middle and 16 named places. It stays this size and gets denser.
 
 Vesper is empty at first, except for its ghosts. Seven people come back, one trade each: Gus pours, Abel forges, Edda mends people, Wick builds, Moss keeps horses, Mae cooks, June grows things. They build, sleep, and want back what they lost. The population sign is repainted as they arrive.
+
+Under the Lucky Thursday mine a cage goes down to floors without end. Each pays more than the last, and nothing dug out there is yours until you are back at the top.
 
 It should look **left**, not wrecked: tables laid, washing on the line, a book open at a page.
 

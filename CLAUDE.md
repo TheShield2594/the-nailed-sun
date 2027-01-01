@@ -39,13 +39,13 @@ The number in front of a source file is its layer:
 | --- | --- |
 | `0pre` `1core` `1sky` | Shader changes every surface shares; terrain, collisions, renderer, sun, shadows, final image; clouds |
 | `0assets` `0legs` | Loading, props, `Person`, `Beast`, `Ragdoll`; feet on the ground, cloth, tails |
-| `2*` | The world: buildings, rooms, places, dressing, grass, mesas, ropes, underground |
+| `2*` | The world: the great nails, buildings, rooms, places, dressing, grass, mesas, ropes, underground |
 | `3data` `3items` | Words, guns, omens, sound engine; things carried, crafting, weather |
 | `4*` | Enemies and their minds, gun handling, the four bosses |
-| `5*` | Player, loot, sun handling, quests; ghosts; animals; townsfolk and road events |
+| `5*` | Player, loot, sun handling, quests; ghosts; animals; townsfolk and road events; prizes on show in Vesper |
 | `7*` | Spoken lines, music and voice, cutscenes, the story engine, side jobs |
 | `8*` | Pack, map, jobs, pages, weapon wheel; the Finds page and omens that fit |
-| `9*` | Rooftops, siege, train, second phases of bosses |
+| `9*` | Rooftops, siege, train, second phases of bosses, the water tower that falls, the floors under the mine |
 | `6title` `6main` | Front page; overlays, saves, input, movement, HUD, main loop. Loaded last |
 
 ## The one big rule: all files share one scope
@@ -53,7 +53,7 @@ The number in front of a source file is its layer:
 The build puts every file inside a single `{ ... }`. There are no imports.
 
 - A name can be declared once in the whole game. The build stops on a clash.
-- Code that runs while loading can only use `const` and `let` from earlier files. Inside functions, anything goes. **The build does not catch a name used too early.** Only starting the game does, so run `node tests/run.mjs guns` after moving code.
+- Code that runs while loading can only use `const` and `let` from earlier files. Inside functions, anything goes. The build stops on a name used too early (`scripts/early.mjs`). It follows functions called by name, but not methods, functions kept in objects, or ones handed over to be called, so still run `node tests/run.mjs guns` after moving code.
 - A new file must be added to `scripts/order.json`.
 - Search before adding a field to a shared object. `P.st` was once added for play style while it was already the shade timer, and was overwritten every frame.
 
@@ -91,6 +91,7 @@ People have games in progress. The save is `localStorage['nailed-sun-1']`, with 
 - **Materials.** Every lit surface goes through one `onBeforeCompile` (`GHOOK` in `0pre.js`). A material with its own hook must call that one too; copy `dressHook` in `0legs.js`.
 - **Spoken lines are found by their exact words.** Change one letter in `7lines.js` and that line goes silent. Check with `node tools/sound/line.mjs "Gus" "the words"`; make a new recording with `tools/sound/voices.py`.
 - **Menus are HTML, the HUD is a canvas** (`hud()` in `6main.js`). Class names are global: `.goal`, `.nem` and other short ones are taken.
+- **Keys can be changed.** Code only ever sees the original key (`KeyQ` is the sun). Turn a real key into it with `kc(e.code)`, and write `kn('KeyQ')` in anything the player reads. Font sizes in `style.css` are multiplied by `--ts`.
 - **A `banner` must have `t` of 5 or less**, or it starts invisible.
 - **An open choice card stops the world.** Tests that walk around close overlays each frame.
 - **Models that arrive late.** Nothing in `scripts/late.json` exists before `HAUL.done`. `restNeed()` in `6main.js` holds the game when the player gets ahead of the download. If you use one of those models near Vesper or before story stage 3, take it off the list. `node tests/run.mjs loading` checks this.

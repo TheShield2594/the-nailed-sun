@@ -8,10 +8,26 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const DIR = path.dirname(fileURLToPath(import.meta.url));
-const SHORT = ['menu', 'guns', 'saves', 'rewards', 'story'];
+const SHORT = ['early', 'menu', 'guns', 'saves', 'rewards', 'story'];
 const FULL = [
   ...SHORT,
-  ...['loading', 'settings', 'feet', 'sound', 'townsfolk', 'creatures', 'survival', 'places', 'underground'],
+  ...[
+    'loading',
+    'settings',
+    'feet',
+    'sound',
+    'townsfolk',
+    'creatures',
+    'survival',
+    'sneak',
+    'shadow',
+    'thin',
+    'prizes',
+    'tower',
+    'deep',
+    'places',
+    'underground'
+  ],
   ...['heights', 'climbing', 'jobs', 'siege-train']
 ];
 const LIMIT = 15 * 60e3;

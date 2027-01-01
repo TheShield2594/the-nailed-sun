@@ -166,5 +166,61 @@
     V.night
   );
   ok('the duel can be won', V.duel.includes(true), V.duel);
+  // faces: they blink, and the head follows whoever is in front of them without ever winding up
+  await ev('faces', () => {
+    const n = NS.TF.find(q => q.id === 'gus');
+    NS.P.q.free = 1;
+    NS.go(0, null, 34, 0, 0, 205, 36);
+    n.cut = { x: 0, z: 30, yaw: 0, an: 'idle' };
+    run(20);
+    n.cut = null;
+    let shut = 0,
+      open = 0;
+    const l = n.per.lid,
+      turn = (x, z) => {
+        const q = n.per.b.Head;
+        for (let i = 0; i < 90; i++) {
+          n.p.set(0, NS.H(0, 30), 30);
+          n.yaw = 0;
+          n.hd.a = n.hd.a || 0;
+          NS.P.p.set(x, NS.H(x, z), z);
+          n.per.loco(0, 0.05, 'idle', 0, {});
+          NS.lookAbout(n, 0.05, 'idle', Math.hypot(x, z - 30));
+        }
+        n.g.updateMatrixWorld(true);
+        const d = new NS.T.Quaternion();
+        q.getWorldQuaternion(d);
+        return [n.hd.a, d.toArray()];
+      };
+    const a = turn(-2, 28),
+      b = turn(2, 28),
+      a2 = turn(-2, 28);
+    // walking about is what makes them blink. First a while with none due, then one that is
+    const look = (t, s) => {
+      l.t = t;
+      for (let i = 0; i < s / 0.01; i++) {
+        n.per.loco(0, 0.01, 'idle', 0, {});
+        if (l.v.x > 0.9) shut++;
+        if (l.v.x < 0.1) open++;
+      }
+      return [shut, open];
+    };
+    const calm = look(1.5, 1.4),
+      due = look(0.05, 0.2);
+    const dot = (x, y) => Math.abs(x.reduce((s, v, i) => s + v * y[i], 0));
+    return { a: a[0], b: b[0], back: dot(a[1], a2[1]), moved: dot(a[1], b[1]), calm, due };
+  });
+  const F = V.faces || {};
+  ok(
+    'a head turns to whoever is on the left, and on the right',
+    F.a * F.b < 0 && Math.abs(F.a) > 0.4 && F.moved < 0.95
+  );
+  ok('and does not wind up', F.back > 0.98, F.back);
+  ok('eyes stay open until a blink is due', F.calm && !F.calm[0] && F.calm[1] >= 139, F.calm);
+  ok(
+    'and then they shut and open again',
+    F.due && F.due[0] >= 3 && F.due[0] < 9 && F.due[1] > F.calm[1] + 2,
+    F.due
+  );
   await end();
 })();

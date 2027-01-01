@@ -4,6 +4,7 @@
   "1sky",
   "0assets",
   "0legs",
+  "2nail",
   "2world",
   "2rooms",
   "2range",
@@ -22,6 +23,7 @@
   "5ghost",
   "5fauna",
   "5town",
+  "5prize",
   "7sndix",
   "7lines",
   "7audio",
@@ -34,6 +36,8 @@
   "9siege",
   "9train",
   "9boss2",
+  "9tower",
+  "9deep",
   "6title",
   "6main"
 ]

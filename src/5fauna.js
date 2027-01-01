@@ -578,7 +578,7 @@ function useBeast(a) {
     a.name = pick(['Thursday', 'Biscuit', 'Sorrow', 'Second Try', 'Molasses', 'Ten Past']);
     P.horse = { n: a.name, c: a.id };
     saddle(a);
-    big(a.name, 'Your horse. Z calls it. E to ride');
+    big(a.name, `Your horse. ${kn('KeyZ')} calls it. ${kn('KeyE')} to ride`);
     gainXP(60);
     save();
   } else toast('It lets you stand beside it. One more.', 4);
@@ -688,7 +688,10 @@ function mount(a) {
   SFX.swing();
   if (!P.q.rd) {
     P.q.rd = 1;
-    toast('Shift to gallop, Space to jump, C to get down. You can shoot from the saddle.', 8);
+    toast(
+      `${kn('ShiftLeft')} to gallop, ${kn('Space')} to jump, ${kn('KeyC')} to get down. You can shoot from the saddle.`,
+      8
+    );
   }
 }
 function dismount() {
@@ -888,7 +891,7 @@ function dmgA(a, d, at, head) {
     scareF(a.p, 30);
     if (!P.q.sk) {
       P.q.sk = 1;
-      toast('Use E on it for meat and hide. Cook meat at a campfire.', 5);
+      toast('Use ' + kn('KeyE') + ' on it for meat and hide. Cook meat at a campfire.', 5);
     }
   } else if (a.t === 'coyote' && a.hp > 14) {
     for (const q of FA)

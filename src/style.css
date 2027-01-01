@@ -17,7 +17,7 @@ body {
   background: #1c0d08;
   color: var(--ink);
   font:
-    500 18px/1.45 'Grenze',
+    500 calc(18px * var(--ts, 1))/1.45 'Grenze',
     Georgia,
     serif;
   overscroll-behavior: none;
@@ -83,11 +83,11 @@ button:focus-visible {
   display: block;
 }
 #load h1 {
-  font-size: clamp(40px, 8vw, 76px);
+  font-size: calc(clamp(40px, 8vw, 76px) * var(--ts, 1));
   margin: 34px 0 10px;
 }
 #lt {
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   opacity: 0.85;
   min-height: 1.5em;
 }
@@ -95,7 +95,7 @@ button:focus-visible {
   max-width: 44ch;
   margin: 26px 0 0;
   min-height: 3em;
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
   opacity: 0.72;
   text-wrap: balance;
 }
@@ -177,7 +177,7 @@ button:focus-visible {
 #tm button,
 .pm nav button {
   font:
-    600 clamp(31px, min(5.6vh, 5vw), 50px)/1.16 'Grenze Gotisch',
+    600 calc(clamp(31px, min(5.6vh, 5vw), 50px) * var(--ts, 1))/1.16 'Grenze Gotisch',
     Georgia,
     serif;
   text-align: left;
@@ -222,7 +222,7 @@ button:focus-visible {
   bottom: calc(var(--b) + 6px);
   width: min(36ch, 38vw);
   margin: 0;
-  font-size: clamp(18px, 1.5vw, 22px);
+  font-size: calc(clamp(18px, 1.5vw, 22px) * var(--ts, 1));
   line-height: 1.4;
   text-shadow: 0 1px 10px #0d0604;
   transition: opacity 0.3s;
@@ -236,7 +236,7 @@ button:focus-visible {
   position: absolute;
   right: var(--r);
   top: max(28px, env(safe-area-inset-top));
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   text-shadow: 0 1px 10px #0d0604c0;
   transition: opacity 0.6s;
   pointer-events: none;
@@ -285,7 +285,7 @@ button:focus-visible {
   animation-delay: 0s !important;
 }
 .pn h2 {
-  font-size: clamp(40px, 6vw, 62px);
+  font-size: calc(clamp(40px, 6vw, 62px) * var(--ts, 1));
   margin-bottom: 16px;
 }
 .pn p {
@@ -293,7 +293,7 @@ button:focus-visible {
   max-width: 54ch;
 }
 .pn .cr {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   line-height: 1.5;
 }
 .ks {
@@ -301,7 +301,7 @@ button:focus-visible {
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 22px;
   margin: 0;
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
 }
 .ks dt,
 .ks dd {
@@ -313,6 +313,22 @@ button:focus-visible {
   color: var(--sun);
   white-space: nowrap;
 }
+.ks .kb {
+  min-width: 44px;
+  padding: 0 8px;
+  margin-left: -8px;
+  text-align: left;
+  color: var(--sun);
+}
+.ks .kb:hover,
+.ks .kb.on {
+  background: var(--sun);
+  color: var(--dark);
+}
+.kr {
+  margin-top: 12px;
+  text-decoration: underline;
+}
 .sf {
   display: grid;
   gap: 2px;
@@ -320,7 +336,7 @@ button:focus-visible {
 .sf label,
 .sf > div {
   display: grid;
-  grid-template-columns: 130px minmax(0, 1fr) 44px;
+  grid-template-columns: 130px minmax(0, 1fr) calc(44px * var(--ts, 1));
   gap: 0 16px;
   align-items: center;
   min-height: 54px;
@@ -328,7 +344,7 @@ button:focus-visible {
 }
 .sf .nt {
   margin: 8px 0;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
   opacity: 0.8;
 }
 .sf output {
@@ -401,7 +417,7 @@ input[type='range']:focus-visible {
 }
 .bk button {
   padding: 9px 24px;
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
   background: #fff6e21c;
 }
 .bk button:hover {
@@ -446,10 +462,10 @@ canvas#hud:has(~ #ov.book) {
   #tips {
     top: auto;
     bottom: calc(var(--b) + 330px);
-    font-size: 16px;
+    font-size: calc(16px * var(--ts, 1));
   }
   #tm button {
-    font-size: clamp(28px, 5vh, 38px);
+    font-size: calc(clamp(28px, 5vh, 38px) * var(--ts, 1));
   }
   #tm {
     padding-left: 46px;
@@ -465,7 +481,7 @@ canvas#hud:has(~ #ov.book) {
     width: auto;
     height: 96px;
     bottom: calc(var(--b) - 6px);
-    font-size: 17px;
+    font-size: calc(17px * var(--ts, 1));
     line-height: 1.35;
   }
   #tp {
@@ -483,7 +499,7 @@ canvas#hud:has(~ #ov.book) {
     grid-column: 1/-1;
   }
   .pm nav button {
-    font-size: 29px;
+    font-size: calc(29px * var(--ts, 1));
   }
   .sf label,
   .sf > div {
@@ -492,12 +508,12 @@ canvas#hud:has(~ #ov.book) {
   }
   .ks {
     gap: 0 14px;
-    font-size: 17px;
+    font-size: calc(17px * var(--ts, 1));
   }
 }
 @media (max-height: 520px) {
   #tm button {
-    font-size: 25px;
+    font-size: calc(25px * var(--ts, 1));
     min-height: 40px;
     padding: 0 10px 0 0;
   }
@@ -542,7 +558,7 @@ canvas#hud:has(~ #ov.book) {
   width: min(860px, 100%);
 }
 .sheet h2 {
-  font-size: clamp(38px, 7vw, 64px);
+  font-size: calc(clamp(38px, 7vw, 64px) * var(--ts, 1));
 }
 .sub {
   margin: 8px 0 18px;
@@ -568,7 +584,7 @@ canvas#hud:has(~ #ov.book) {
   background: #2a140cf2;
 }
 .opts b {
-  font-size: 22px;
+  font-size: calc(22px * var(--ts, 1));
   font-weight: 600;
   grid-column: 1;
 }
@@ -622,7 +638,7 @@ canvas#hud:has(~ #ov.book) {
 }
 .cards b {
   font:
-    600 30px/1 'Grenze Gotisch',
+    600 calc(30px * var(--ts, 1))/1 'Grenze Gotisch',
     Georgia,
     serif;
 }
@@ -645,7 +661,7 @@ canvas#hud:has(~ #ov.book) {
   background: radial-gradient(ellipse at 30% 10%, #f6eaca, #ecdcb2 55%, #cfb27c);
   padding: clamp(24px, 5vw, 50px);
   width: min(600px, 100%);
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
   box-shadow: 0 18px 60px #0009;
   clip-path: polygon(
     0 1%,
@@ -670,11 +686,11 @@ canvas#hud:has(~ #ov.book) {
   );
 }
 .paper h2 {
-  font-size: clamp(28px, 5vw, 38px);
+  font-size: calc(clamp(28px, 5vw, 38px) * var(--ts, 1));
 }
 .paper h3 {
   font:
-    italic 500 18px 'Grenze',
+    italic 500 calc(18px * var(--ts, 1)) 'Grenze',
     Georgia,
     serif;
   margin: 6px 0 0;
@@ -696,17 +712,17 @@ canvas#hud:has(~ #ov.book) {
 }
 .talk b {
   color: #7fe0d6;
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
   font-weight: 600;
 }
 .talk p {
   margin: 4px 0 8px;
-  font-size: 22px;
+  font-size: calc(22px * var(--ts, 1));
   line-height: 1.35;
 }
 .talk i {
   font-style: normal;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   opacity: 0.75;
 }
 .ct {
@@ -734,7 +750,7 @@ dl {
   grid-template-columns: auto 1fr auto 1fr;
   gap: 4px 16px;
   margin: 0 0 16px;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
 }
 dt {
   color: var(--sun);
@@ -778,7 +794,7 @@ select {
 .mapw button {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   line-height: 1;
   padding: 4px 10px;
   color: #2c1a0e;
@@ -841,7 +857,7 @@ select {
 }
 .bh nav button {
   font:
-    600 clamp(22px, 3.1vw, 38px)/1 'Grenze Gotisch',
+    600 calc(clamp(22px, 3.1vw, 38px) * var(--ts, 1))/1 'Grenze Gotisch',
     Georgia,
     serif;
   padding: 8px 10px 14px;
@@ -901,7 +917,7 @@ select {
 .cap {
   margin: 0 0 8px;
   opacity: 0.75;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
 }
 .gh {
   display: grid;
@@ -915,7 +931,7 @@ select {
   padding: 10px 8px;
   background: #2a140c;
   line-height: 1.1;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
 }
 .gh button.on {
   box-shadow: inset 0 -3px var(--sun);
@@ -975,7 +991,7 @@ select {
   align-content: start;
 }
 .bb.jobs h2 {
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: calc(clamp(26px, 3vw, 36px) * var(--ts, 1));
   margin: 0 0 8px;
 }
 .bb.jobs ul {
@@ -1005,14 +1021,14 @@ select {
 .jl b,
 .jr b {
   font-weight: 600;
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
   line-height: 1.2;
 }
 .jl span,
 .jr span {
   grid-column: 1;
   opacity: 0.82;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   line-height: 1.3;
 }
 .jl em {
@@ -1021,12 +1037,12 @@ select {
   align-self: center;
   font-style: normal;
   color: var(--sun);
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
 }
 .jl .dr {
   padding: 4px 20px 10px;
   min-height: 0;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   opacity: 0.65;
 }
 .jl .dr:hover {
@@ -1056,10 +1072,10 @@ select {
   align-content: start;
 }
 .nl button b {
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
 }
 .nl button span {
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
 }
 .nl button.on {
   background: #4a2410;
@@ -1126,7 +1142,7 @@ select {
 }
 .mk.site b {
   font-weight: 600;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
   margin-top: 3px;
   white-space: nowrap;
   text-shadow:
@@ -1156,7 +1172,7 @@ select {
   padding: 4px;
 }
 .mk.sm {
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
   font-style: italic;
   text-shadow:
     0 0 4px #ecdcb2,
@@ -1220,7 +1236,7 @@ select {
   background: #160a06;
 }
 .ms h2 {
-  font-size: clamp(28px, 3vw, 40px);
+  font-size: calc(clamp(28px, 3vw, 40px) * var(--ts, 1));
   margin-bottom: 10px;
 }
 .ms p {
@@ -1228,7 +1244,7 @@ select {
 }
 .ms .tip {
   opacity: 0.7;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
 }
 .lg {
   list-style: none;
@@ -1236,7 +1252,7 @@ select {
   margin: 26px 0 16px;
   display: grid;
   gap: 9px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
 }
 .lg li {
   padding-left: 30px;
@@ -1313,7 +1329,7 @@ select {
     0 2px 6px #0006;
 }
 .mk.nmk b {
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   font-weight: 600;
   color: #8a1a0a;
   white-space: nowrap;
@@ -1349,17 +1365,17 @@ select {
   margin-bottom: 12px;
 }
 .fs h2 {
-  font-size: clamp(26px, 3vw, 36px);
+  font-size: calc(clamp(26px, 3vw, 36px) * var(--ts, 1));
 }
 .fs header > b {
   font-weight: 600;
   color: var(--sun);
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
 }
 .fs header p {
   grid-column: 1/-1;
   margin: 4px 0 0;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   opacity: 0.88;
 }
 .fb {
@@ -1423,12 +1439,12 @@ select {
 .fs li b {
   display: block;
   font-weight: 600;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
 }
 .fs li em {
   display: block;
   font-style: normal;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   opacity: 0.8;
   margin-top: 2px;
 }
@@ -1456,7 +1472,7 @@ select {
 .hk {
   position: absolute;
   transform: translate(-50%, -50%);
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
   line-height: 1;
   color: #6a2a14;
   font-style: italic;
@@ -1517,7 +1533,7 @@ button.c.on {
   position: absolute;
   right: 6px;
   bottom: 3px;
-  font-size: 16px;
+  font-size: calc(16px * var(--ts, 1));
   color: var(--ink);
   font-weight: 600;
 }
@@ -1554,7 +1570,7 @@ button.c.on {
   gap: 10px;
   padding: 8px 10px;
   background: #321a10;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   line-height: 1.1;
   text-align: left;
   min-height: 52px;
@@ -1568,7 +1584,7 @@ button.c.on {
   flex: none;
 }
 .det h3 {
-  font-size: 24px;
+  font-size: calc(24px * var(--ts, 1));
   margin: 0 0 4px;
   font-weight: 600;
 }
@@ -1618,19 +1634,19 @@ button.c.on {
   color: var(--sun);
 }
 .rc b {
-  font-size: 19px;
+  font-size: calc(19px * var(--ts, 1));
   font-weight: 600;
 }
 .rc span {
   grid-column: 2;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   line-height: 1.2;
   opacity: 0.9;
 }
 .rc em {
   grid-column: 1/3;
   font-style: normal;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   display: flex;
   flex-wrap: wrap;
   gap: 2px 12px;
@@ -1697,7 +1713,7 @@ button.c.on {
   padding: 0 20px;
   max-width: 44ch;
   text-align: center;
-  font-size: clamp(20px, 2.5vw, 29px);
+  font-size: calc(clamp(20px, 2.5vw, 29px) * var(--ts, 1));
   line-height: 1.3;
   text-wrap: balance;
   text-shadow:
@@ -1712,7 +1728,7 @@ button.c.on {
   right: max(24px, env(safe-area-inset-right));
   bottom: calc(5.75vh - 13px);
   text-decoration: none;
-  font-size: 17px;
+  font-size: calc(17px * var(--ts, 1));
   opacity: 0;
   transition: opacity 0.4s;
   padding-bottom: 4px;
@@ -1741,7 +1757,7 @@ button.c.on {
   max-width: 34ch;
 }
 #gfx p {
-  font-size: 20px;
+  font-size: calc(20px * var(--ts, 1));
   margin: 12px 0 20px;
 }
 #gfx button {
@@ -1759,7 +1775,7 @@ button.c.on {
   background: #160a05cc;
   color: #fff6e2;
   font:
-    500 14px/1.45 ui-monospace,
+    500 calc(14px * var(--ts, 1))/1.45 ui-monospace,
     Menlo,
     Consolas,
     monospace;
@@ -1779,7 +1795,7 @@ button.c.on {
   display: grid;
 }
 #cine > p {
-  font-size: clamp(22px, 3.4vw, 34px);
+  font-size: calc(clamp(22px, 3.4vw, 34px) * var(--ts, 1));
   max-width: 30ch;
   margin: 0;
   text-shadow: 0 2px 14px #000;
@@ -1790,10 +1806,10 @@ button.c.on {
   grid-area: 1/1;
 }
 .fin h1 {
-  font-size: clamp(52px, 11vw, 130px);
+  font-size: calc(clamp(52px, 11vw, 130px) * var(--ts, 1));
 }
 .fin p {
-  font-size: 24px;
+  font-size: calc(24px * var(--ts, 1));
 }
 .fin ul {
   list-style: none;
@@ -1805,7 +1821,7 @@ button.c.on {
   margin: 0 0 24px;
 }
 .fin li b {
-  font-size: 34px;
+  font-size: calc(34px * var(--ts, 1));
   display: block;
   line-height: 1;
   color: var(--sun);
@@ -1815,7 +1831,7 @@ button.c.on {
   color: var(--dark);
   padding: 10px 28px;
   font-weight: 600;
-  font-size: 21px;
+  font-size: calc(21px * var(--ts, 1));
 }
 #tb {
   display: none;
@@ -1829,7 +1845,7 @@ button.c.on {
   background: #1c0d0880;
   width: 52px;
   height: 52px;
-  font-size: 14px;
+  font-size: calc(14px * var(--ts, 1));
   line-height: 1;
   padding: 0;
   right: calc(var(--r) + env(safe-area-inset-right));
@@ -1842,7 +1858,7 @@ button.c.on {
 #tb i {
   display: block;
   font-style: normal;
-  font-size: 15px;
+  font-size: calc(15px * var(--ts, 1));
   margin-top: 5px;
   font-weight: 600;
 }
@@ -1850,7 +1866,7 @@ button.c.on {
   width: 84px;
   height: 84px;
   background: #c22f10b0;
-  font-size: 19px;
+  font-size: calc(19px * var(--ts, 1));
 }
 #tb [data-k='sun'] {
   width: 74px;
@@ -1858,7 +1874,7 @@ button.c.on {
   background: #ffc93ad0;
   color: #1c0d08;
   font-weight: 600;
-  font-size: 18px;
+  font-size: calc(18px * var(--ts, 1));
 }
 #tb [data-k='use'] {
   background: #fff6e2d8;
@@ -1877,7 +1893,7 @@ button.c.on {
     grid-template-columns: auto 1fr;
   }
   .paper {
-    font-size: 18px;
+    font-size: calc(18px * var(--ts, 1));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1894,11 +1910,17 @@ button.c.on {
     gap: 0;
   }
   .bh nav button {
-    font-size: 20px;
+    font-size: calc(20px * var(--ts, 1));
     padding: 8px 6px 11px;
   }
   .bh nav button.on::after {
     left: 6px;
     right: 6px;
+  }
+}
+/* larger text on a phone: the tabs of the book already fill the width */
+@media (max-width: 620px) {
+  .bh {
+    --ts: 1;
   }
 }

@@ -41,7 +41,60 @@ const P = {
   home: null,
   moved: 0
 };
-const OPT = { fov: 74, inv: 0, shk: 1, spd: 0 };
+const OPT = { fov: 74, inv: 0, shk: 1, spd: 0, ts: 1, keys: {} };
+/* Keys. The code only knows the keys the game was made with: KeyQ is "the sun", whatever is printed on the key.
+   OPT.keys says which of those a real key stands for. Two keys always trade places, so none is ever lost. */
+const kc = c => (Object.hasOwn(OPT.keys, c) ? OPT.keys[c] : c),
+  keyOf = c => Object.keys(OPT.keys).find(k => OPT.keys[k] === c) || c,
+  KEYNAME = {
+    ShiftLeft: 'Shift',
+    ShiftRight: 'Right Shift',
+    ControlLeft: 'Ctrl',
+    ControlRight: 'Right Ctrl',
+    AltLeft: 'Alt',
+    AltRight: 'Right Alt',
+    CapsLock: 'Caps Lock',
+    Backspace: 'Backspace',
+    Semicolon: ';',
+    Quote: "'",
+    Comma: ',',
+    Period: '.',
+    Slash: '/',
+    Backslash: '\\',
+    IntlBackslash: '<',
+    BracketLeft: '[',
+    BracketRight: ']',
+    Minus: '-',
+    Equal: '=',
+    Backquote: '`'
+  },
+  // what to call the key for something. kn('KeyQ') is "Q" until somebody moves the sun to another key
+  kn = c => {
+    const k = keyOf(c);
+    return KEYNAME[k] || k.replace(/^Key/, '').replace(/^Numpad/, 'Numpad ');
+  },
+  // these stay where they are: a way out, the gun numbers, and the arrows
+  KEYFIX = /^(Escape|Enter|Digit\d|Arrow\w+|F\d+|Meta\w*|ContextMenu|PrintScreen|)$/;
+function setKey(c, real) {
+  if (KEYFIX.test(real)) return false;
+  const old = keyOf(c),
+    was = kc(real),
+    q = { ...OPT.keys, [old]: was, [real]: c };
+  for (const k in q) if (q[k] === k) delete q[k];
+  OPT.keys = q;
+  return true;
+}
+// from the settings: only if every key that lost its place got another
+function goodKeys(q) {
+  if (!q || typeof q !== 'object') return {};
+  const a = Object.keys(q),
+    b = Object.values(q);
+  return b.every(v => typeof v === 'string') &&
+    [...a, ...b].every(k => /^[A-Z]\w+$/.test(k) && !KEYFIX.test(k)) &&
+    a.slice().sort().join() === b.slice().sort().join()
+    ? { ...q }
+    : {};
+}
 let shake = 0,
   HM = 0,
   HMk = 0,
@@ -101,10 +154,11 @@ function gainXP(n) {
   }
 }
 const heal = n => (P.hp = Math.min(P.max, P.hp + n));
-function hurtP(d, src) {
+function hurtP(d, src, fire) {
   if (mode !== 'play' || P.dead || (ov && ov !== 'say')) return;
   if (SUN.night > 0.5 && P.om.moon) d *= 0.7;
   d *= (P.shieldT > 0 ? 0.3 : 1) * 0.8 * (TIME - P.lastHit < 0.45 ? 0.35 : 1);
+  d *= wornK(fire);
   P.hp -= d;
   P.lastHit = TIME;
   stAdd('hurt');
@@ -174,7 +228,7 @@ const FN = [
     'who said a few words'
   ];
 function respawn() {
-  const k = P.killer;
+  const k = dpLost() ? null : P.killer;
   P.dead = 0;
   for (const e of [...E]) {
     if (e.boss) {
@@ -194,6 +248,8 @@ function respawn() {
   BOSS = null;
   clearHaz();
   resetArena();
+  // he will want his water tower again. Without him the wreck stays where it fell
+  if (!P.k_tallow) towerUp();
   PR.forEach(q => scene.remove(q.m));
   PR.length = 0;
   POOLS.length = 0;
@@ -1017,7 +1073,8 @@ function dig() {
   const f = new V3(-Math.sin(P.yaw), 0, -Math.cos(P.yaw));
   setTimeout(() => {
     if (ov) return;
-    let hit = false;
+    let hit = false,
+      loud = false;
     for (const e of E) {
       if (e.dead || e.under) continue;
       const v = _r1.copy(e.p).sub(P.p);
@@ -1029,11 +1086,10 @@ function dig() {
         Math.abs(e.p.y - P.p.y) < 2.5 &&
         los(pc, chest(e, new V3()))
       ) {
-        dmgE(e, (34 + 6 * P.lv) * (P.om.reaper ? 3 : 1), {
-          kick: f.clone().multiplyScalar(9),
-          true: !e.boss
-        });
+        const o = { kick: f.clone().multiplyScalar(9), true: !e.boss, spade: 1 };
+        dmgE(e, (34 + 6 * P.lv) * (P.om.reaper ? 3 : 1), o);
         hit = true;
+        if (!o.hush) loud = true;
       }
     }
     for (const a of FA)
@@ -1046,7 +1102,7 @@ function dig() {
         _r1.copy(a.p).sub(P.p).setY(0).normalize().dot(f) > 0.4
       ) {
         dmgA(a, 34 + 6 * P.lv);
-        hit = true;
+        hit = loud = true;
       }
     for (const s of SNK)
       if (
@@ -1056,16 +1112,16 @@ function dig() {
         (s.x - P.p.x) * f.x + (s.z - P.p.z) * f.z > 0
       ) {
         killSnake(s);
-        hit = true;
+        hit = loud = true;
       }
     for (const c of CRY)
       if (c.on && Math.hypot(c.x - P.p.x, c.z - P.p.z) < 2.6) {
         breakCry(c);
-        hit = true;
+        hit = loud = true;
       }
-    if (bkSwing(P.p.x, P.p.z, f)) hit = true;
+    if (bkSwing(P.p.x, P.p.z, f) || twSwing(P.p.x, P.p.z, f)) hit = loud = true;
     if (hit) {
-      SFX.clang();
+      if (loud) SFX.clang();
       shake = Math.max(shake, 0.2);
       if (P.om.reaper) heal(12);
       return;
@@ -1584,8 +1640,8 @@ function pullNail(n) {
   setTimeout(() => SFX.boom(), 500);
   const T_ = [
     ['The sun hangs looser', 'Drag it below the horizon and night will fall'],
-    ['Shade lets you in', 'Press V to step into any shadow you can see'],
-    ['The sun answers you', 'Press G to throw a lance of sunlight']
+    ['Shade lets you in', `Press ${kn('KeyV')} to step into any shadow you can see`],
+    ['The sun answers you', `Press ${kn('KeyG')} to throw a lance of sunlight`]
   ][P.nails - 1];
   {
     const k = P.nails;
@@ -1707,6 +1763,9 @@ function takePage(pg) {
 }
 /* cult camps */
 const GR = [];
+// goes up with every step of the story. A cleared camp stays empty until it does
+const storyStep = () =>
+  P.stage + P.nails + [P.q.free, P.q.siege, P.q.train, P.won].reduce((a, v) => a + (v ? 1 : 0), 0);
 const G = (id, x, z, ts, o = {}) => GR.push({ id, x, z, ts, left: 0, up: false, cd: 0, R: o.R || 95, ...o });
 function groups() {
   G('cem', 13, -54, ['acolyte', 'acolyte', 'acolyte'], { r: 2.6, once: 1, lv: 1, R: 60 });
@@ -1858,7 +1917,12 @@ function updGroups(dt) {
     const d = Math.hypot(g.x - P.p.x, g.z - P.p.z);
     if (!g.up) {
       g.cd -= dt;
+      if (d > g.R) g.here = false;
+      // back in a camp that is still empty counts as standing in it
+      else if (P.q['cg_' + g.id] === storyStep()) g.here = true;
       if (
+        !g.here &&
+        P.q['cg_' + g.id] !== storyStep() &&
         d < g.R &&
         (d > 34 || g.once || g.boss || g.near) &&
         g.cd <= 0 &&
@@ -1891,8 +1955,16 @@ function updGroups(dt) {
       }
     } else if (g.left <= 0) {
       g.up = false;
-      g.cd = g.proc ? 300 : 420;
+      g.cd = g.proc ? 300 : 0;
       if (g.once) P['o_' + g.id] = 1;
+      else if (!g.proc && !g.boss) {
+        P.q['cg_' + g.id] = storyStep();
+        g.here = true; // and never while you stand in it
+        if (!P.q.cgt) {
+          P.q.cgt = 1;
+          toast('Nobody left here. They will not come back until something changes.', 6);
+        }
+      }
     } else if (d > g.R + 70 && !g.boss && !g.proc) {
       for (const e of [...E]) if (e.grp === g && !e.nem) removeE(e);
       g.up = false;
@@ -1915,6 +1987,16 @@ function updGroups(dt) {
         SEALS.length = 0;
       }
     }
+  }
+  if (
+    !P.q.snh &&
+    P.crouch &&
+    P.stage >= 2 &&
+    SUN.dir.y > 0 &&
+    E.some(e => e.st === 'idle' && e.p.distanceTo(P.p) < 30)
+  ) {
+    P.q.snh = 1;
+    toast('They pray facing the sun. Come up along their shadows.', 6);
   }
   // hollows, only in the dark and only away from the town's own dead
   if (SUN.night > 0.7 && !UG && Math.hypot(P.p.x, P.p.z) > 96 && !BOSS) {
@@ -2367,7 +2449,7 @@ function startItems() {
       P.glove = true;
       g.visible = false;
       SFX.pick(4);
-      big("The Smith's gauntlet", 'Hold Q to take hold of the sun');
+      big("The Smith's gauntlet", `Hold ${kn('KeyQ')} to take hold of the sun`);
     }
   });
   const sh = new T.Group();
@@ -2391,7 +2473,7 @@ function startItems() {
       P.shovel = true;
       sh.visible = false;
       SFX.clang();
-      toast('Press F to dig, or to hit someone. Vultures circle over buried things.', 8);
+      toast(`Press ${kn('KeyF')} to dig, or to hit someone. Vultures circle over buried things.`, 8);
     }
   });
   const an = [19 - 3.2 * 0, 0];

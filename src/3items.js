@@ -142,7 +142,14 @@ const ITEMS = {
   charm: { n: 'Bone charm', k: 'w', s: 1, d: 'You gather one more of everything.', on: 'charm' },
   satchel: { n: 'Bigger pack', k: 'x', s: 1, d: 'Six more pockets, for keeps.' },
   skinw: { n: 'Another canteen', k: 'x', s: 1, d: 'Carry one more drink, for keeps.' },
-  lantern: { n: 'Belt lantern', k: 'x', s: 1, d: 'L turns it on. You will want it below ground.' }
+  lantern: {
+    n: 'Belt lantern',
+    k: 'x',
+    s: 1,
+    get d() {
+      return kn('KeyL') + ' turns it on. You will want it below ground.';
+    }
+  }
 };
 // made by hand anywhere; f needs a fire
 const RECIPES = [
@@ -312,7 +319,7 @@ function give(k, n = 1, q) {
   if (!room(k, n)) {
     if (!P.fullT || TIME - P.fullT > 5) {
       P.fullT = TIME;
-      toast('Your pack is full. Press I to sort it.', 3);
+      toast(`Your pack is full. Press ${kn('KeyI')} to sort it.`, 3);
     }
     return false;
   }
@@ -322,7 +329,7 @@ function give(k, n = 1, q) {
     P.kinds[k] = 1;
     if (!P.q.pk && Object.keys(P.kinds).length > 2) {
       P.q.pk = 1;
-      toast('Press I to open your pack. You can make things from what you find.', 7);
+      toast(`Press ${kn('KeyI')} to open your pack. You can make things from what you find.`, 7);
     }
   }
   return true;
@@ -971,7 +978,7 @@ function updBody(dt) {
     if (b > 30 && P.water <= 30)
       toast(
         P.can
-          ? 'You are getting thirsty. Press X to drink.'
+          ? `You are getting thirsty. Press ${kn('KeyX')} to drink.`
           : 'You are getting thirsty. Find water, or a cactus.',
         5
       );
@@ -1192,7 +1199,7 @@ function treasure(i) {
   g.stroke();
   openOv(
     'note',
-    `<div class="paper tm"><h2>${esc(q.n)}</h2><div id="tmc"></div><p><i>${esc(TWORD[i])}</i></p><p>North is up. Dig with F where the cross is. Vultures circle over it.</p></div><i class="hint">${inp.touch ? 'Tap to put it away' : 'E to put it away'}</i>`
+    `<div class="paper tm"><h2>${esc(q.n)}</h2><div id="tmc"></div><p><i>${esc(TWORD[i])}</i></p><p>North is up. Dig with ${kn('KeyF')} where the cross is. Vultures circle over it.</p></div><i class="hint">${inp.touch ? 'Tap to put it away' : kn('KeyE') + ' to put it away'}</i>`
   );
   $('tmc').append(c);
 }
