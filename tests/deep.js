@@ -140,7 +140,12 @@
     NS.DP.foes[0].st = 'fight';
     const c = P.coin;
     r.c = P.dp.c;
+    NS.dropItem('gun', P.p.clone(), { gun: NS.mkGun('repeater', 3, 2), still: 1 });
+    const alive = NS.state();
     NS.die(NS.DP.foes[0].p);
+    // the tab is closed while you lie there
+    const dead = NS.state();
+    r.dead = [alive.dp.c === r.c, alive.gd.length, dead.dp, dead.gd.length, dead.x[0] < 600];
     r.killer = !!P.killer;
     NS.respawn();
     r.after = [
@@ -204,6 +209,11 @@
     'dying leaves the haul below, and your own coin alone',
     b.c > 0 && b.killer && b.after[0] && b.after[1] === null,
     b.after
+  );
+  ok(
+    'a save made while you are dying has lost it too',
+    b.dead[0] && b.dead[2] === null && b.dead[3] === b.dead[1] - 1 && b.dead[4],
+    b.dead
   );
   ok(
     'and brings you out into the light',

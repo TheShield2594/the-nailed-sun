@@ -196,6 +196,8 @@ function happens(node, call) {
       const c = n.callee.property,
         now = (c && NOW.test(c.name)) || (t === 'NewExpression' && n.callee.name === 'Promise'),
         run = a => now && (FN.test(a.type) || a.type === 'Identifier');
+      // the name is read first, the function runs once everything it is given is there
+      if (n.callee.type === 'Identifier') walk(n.callee, sc);
       for (const a of n.arguments) if (!run(a)) walk(a, sc);
       callee(n.callee, sc);
       for (const a of n.arguments) if (run(a)) callee(a, sc);

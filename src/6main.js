@@ -479,6 +479,9 @@ function state() {
   fogPack();
   const o = {};
   for (const k of SF) o[k] = P[k];
+  // dead in the deep mine: the haul is lost already, and so is what lay around
+  const gone = P.dead && P.dp;
+  if (gone) o.dp = null;
   o.x = UG
     ? [ENTR[UG][0], H(...ENTR[UG]) + 0.1 + (UG === 'hold' ? 4 : 0), ENTR[UG][1], P.yaw]
     : [P.p.x, P.p.y, P.p.z, P.yaw];
@@ -491,7 +494,7 @@ function state() {
   o.rd = NAILS.map(n => !!n.ready);
   o.omens = omens;
   o.hv = 2;
-  o.gd = IT.filter(i => i.kind === 'gun' && i.gun.rar > 1)
+  o.gd = IT.filter(i => i.kind === 'gun' && i.gun.rar > 1 && !(gone && inDeep(i.p.x)))
     .slice(-12)
     .map(i => [+i.p.x.toFixed(2), +i.p.y.toFixed(2), +i.p.z.toFixed(2), i.gun, i.old ? 1 : 0]);
   if (NEM && !NEM.dead)
@@ -1620,7 +1623,8 @@ function proj(x, y, z) {
 let sideL = 12,
   NEARSITE = null,
   nsT = 0;
-let amT = '';
+let amT = '',
+  HS = 1;
 // larger text: the whole layer is laid out for a smaller screen, then drawn bigger
 function hudBig(dt) {
   const w = W,
@@ -1630,6 +1634,7 @@ function hudBig(dt) {
   W /= s;
   Hh /= s;
   HD *= s;
+  HS = s;
   try {
     hud(dt);
   } finally {
@@ -2290,6 +2295,8 @@ function hud(dt) {
     }
   }
   if (stick) {
+    // under the thumb, whatever the size of the text
+    hx.setTransform(HD / HS, 0, 0, HD / HS, 0, 0);
     hx.globalAlpha = 0.4;
     hx.strokeStyle = INK;
     hx.lineWidth = 2;
@@ -2301,6 +2308,7 @@ function hud(dt) {
     hx.arc(stick.x + stick.dx * 40, stick.y + stick.dy * 40, 20, 0, 7);
     hx.fill();
     hx.globalAlpha = 1;
+    hx.setTransform(HD, 0, 0, HD, 0, 0);
   }
   wheelDraw();
   const bl = Math.max(P.black > 0 ? Math.min(1, P.black) : 0, P.dead ? 1 - ss(0, 0.35, P.dead) : 0);

@@ -74,6 +74,12 @@
     'uses LATER'
   );
   look('after an await', 'async function f() { await 0; return LATER; }\nf();', L);
+  look('a name called with an await', 'async function f() { LATER(await 0); }\nf();', L, 'uses LATER');
+  look(
+    'what it does, only after that await',
+    'function g() { return LATER; }\nasync function f() { g(await 0); }\nf();',
+    L
+  );
   look('before an await', 'async function f() { LATER; await 0; }\nf();', L, 'uses LATER');
   look(
     'past an await that may not happen',

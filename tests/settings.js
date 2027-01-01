@@ -184,6 +184,45 @@
     return [a, b, w];
   });
   ok('text can be larger, and still fits', Math.abs(big[1] / big[0] - 1.3) < 0.01 && big[2] <= 0, big);
+  // the touch stick is drawn under the thumb at every size
+  const st = await p.evaluate(() => {
+    const N = NS,
+      cv = N.R.domElement,
+      cx = CanvasRenderingContext2D.prototype,
+      arc = cx.arc,
+      touch = (type, x, y) =>
+        cv.dispatchEvent(
+          new TouchEvent(type, {
+            bubbles: true,
+            cancelable: true,
+            changedTouches: [new Touch({ identifier: 7, target: cv, clientX: x, clientY: y })]
+          })
+        ),
+      at = ts => {
+        const saw = [];
+        while (N.ov) N.closeOv();
+        N.OPT.ts = ts;
+        touch('touchstart', 100, 430);
+        cx.arc = function (x, y, r) {
+          const m = this.getTransform(),
+            k = Math.min(2, devicePixelRatio || 1);
+          if (r === 52) saw.push([x, y, r].map((v, i) => Math.round((v * m.a + (i ? m.f : m.e)) / k)).join());
+          return arc.apply(this, arguments);
+        };
+        N.pause(false);
+        N.frame(0.02);
+        N.pause(true);
+        cx.arc = arc;
+        touch('touchend', 100, 430);
+        return saw[0];
+      },
+      was = [N.inp.touch, N.OPT.ts],
+      o = [at(1), at(1.3)];
+    [N.inp.touch, N.OPT.ts] = was;
+    document.body.classList.remove('touch');
+    return o;
+  });
+  ok('the touch stick stays under the thumb', st.join(' ') === '100,430,52 100,430,52', st);
   // a lost card
   const g = await p.evaluate(
     () =>

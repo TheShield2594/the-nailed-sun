@@ -254,13 +254,14 @@ function dpDrop(s) {
     if (i >= 0) a.splice(i, 1);
   }
 }
+const inDeep = x => x > MX + 60 && x < 1200;
 function dpClear(keep) {
   for (const s of [...DP.sm]) dpDrop(s);
   for (const e of DP.foes) if (E.includes(e)) removeE(e);
   DP.foes = [];
   // what they dropped and nobody picked up stays with the level, unless this is a saved game coming back to it
   for (let i = keep ? -1 : IT.length - 1; i >= 0; i--)
-    if (IT[i].p.x > MX + 60 && IT[i].p.x < 1200) {
+    if (inDeep(IT[i].p.x)) {
       const q = IT[i];
       scene.remove(q.m);
       if (q.use) USE.splice(USE.indexOf(q.use), 1);
