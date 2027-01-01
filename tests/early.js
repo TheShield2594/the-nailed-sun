@@ -75,6 +75,35 @@
   );
   look('after an await', 'async function f() { await 0; return LATER; }\nf();', L);
   look('a name called with an await', 'async function f() { LATER(await 0); }\nf();', L, 'uses LATER');
+  look('the owner of a method too', 'async function f() { LATER.m(await 0); }\nf();', L, 'uses LATER');
+  look(
+    'and one picked by a name',
+    'const o = {};\nasync function f() { o[LATER](await 0); }\nf();',
+    L,
+    'uses LATER'
+  );
+  look(
+    'and a call that gives the function',
+    'function g() { return LATER; }\nasync function f() { g()(await 0); }\nf();',
+    L,
+    'uses LATER'
+  );
+  look(
+    'a class handed over and never made',
+    '[1].map(x => x, class { constructor() { return LATER; } });',
+    L
+  );
+  look(
+    'a callback before an await',
+    'async function f() { [1].map(LATER, await 0); }\nf();',
+    L,
+    'uses LATER'
+  );
+  look(
+    'what a callback does, only after that await',
+    'function g() { return LATER; }\nasync function f() { [1].map(g, await 0); }\nf();',
+    L
+  );
   look(
     'what it does, only after that await',
     'function g() { return LATER; }\nasync function f() { g(await 0); }\nf();',
