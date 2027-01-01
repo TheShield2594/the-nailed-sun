@@ -89,6 +89,11 @@
     'uses LATER'
   );
   look(
+    'a class handed over and never made',
+    '[1].map(x => x, class { constructor() { return LATER; } });',
+    L
+  );
+  look(
     'a callback before an await',
     'async function f() { [1].map(LATER, await 0); }\nf();',
     L,
