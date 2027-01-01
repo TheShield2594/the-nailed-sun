@@ -105,10 +105,11 @@ function happens(node, call) {
     if (f.id) m.set(f.id.name, null);
     f.params.forEach(p => names(p).forEach(n => m.set(n, null)));
     if (f.type !== 'ArrowFunctionExpression') m.set('arguments', null);
-    hoisted(f.body, m);
     const s = [...sc, m];
     try {
       f.params.forEach(p => pat(p, s));
+      // the defaults above know nothing of these
+      hoisted(f.body, m);
       walk(f.body, s);
     } catch (e) {
       if (e !== WAIT) throw e;

@@ -67,6 +67,12 @@
   look('a pattern made of itself', 'const { a = 1 } = a;', '', 'uses a');
   look('a pattern that uses its left side', 'const [a, b = a] = [1];', '');
   look('a var deep inside', 'function f() { if (true) { var LATER = 2; } return LATER; }\nf();', L);
+  look(
+    'a default before that var',
+    'function f(a = LATER) { if (a) { var LATER = 2; } }\nf();',
+    L,
+    'uses LATER'
+  );
   look('after an await', 'async function f() { await 0; return LATER; }\nf();', L);
   look('before an await', 'async function f() { LATER; await 0; }\nf();', L, 'uses LATER');
   look(
