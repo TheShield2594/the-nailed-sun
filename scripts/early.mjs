@@ -148,15 +148,16 @@ function happens(node, call) {
     else if (p.type === 'ArrayPattern') p.elements.forEach(q => pat(q, sc));
     else if (p.type === 'RestElement') pat(p.argument, sc);
   }
+  // what runs when c is called. Reading c itself is walk's work
   function callee(c, sc) {
     if (FN.test(c.type)) return enter(c, sc);
-    if (c.type === 'ClassExpression') return (walk(c, sc), enter(c, sc));
+    if (c.type === 'ClassExpression') return enter(c, sc);
     if (c.type === 'Super') {
       const m = look('super()', sc),
         k = m && m.get('super()');
       return k && k.of && callee(k.of, k.sc);
     }
-    if (c.type !== 'Identifier') return walk(c, sc);
+    if (c.type !== 'Identifier') return;
     const m = look(c.name, sc);
     if (!m) return out.push({ name: c.name, call: true, at: from(c) });
     const f = m.get(c.name);
@@ -194,13 +195,12 @@ function happens(node, call) {
       else if (l === (n.operator === '&&')) walk(n.right, sc);
     } else if (t === 'CallExpression' || t === 'NewExpression') {
       const c = n.callee.property,
-        now = (c && NOW.test(c.name)) || (t === 'NewExpression' && n.callee.name === 'Promise'),
-        run = a => now && (FN.test(a.type) || a.type === 'Identifier');
-      // the name is read first, the function runs once everything it is given is there
-      if (n.callee.type === 'Identifier') walk(n.callee, sc);
-      for (const a of n.arguments) if (!run(a)) walk(a, sc);
+        now = (c && NOW.test(c.name)) || (t === 'NewExpression' && n.callee.name === 'Promise');
+      // everything is read in the order it is written, and only then does anything run
+      if (n.callee.type !== 'Super') walk(n.callee, sc);
+      for (const a of n.arguments) walk(a, sc);
       callee(n.callee, sc);
-      for (const a of n.arguments) if (run(a)) callee(a, sc);
+      if (now) for (const a of n.arguments) callee(a, sc);
     } else if (t === 'MemberExpression') {
       walk(n.object, sc);
       if (n.computed) walk(n.property, sc);
