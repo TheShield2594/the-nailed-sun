@@ -1,7 +1,8 @@
 /* ---------- materials ---------- */
 const MAT = {};
 // rock wrapped from three sides, so it stays sharp up close and never stretches
-function triRock(sc, ns) {
+// sat: how much of the scan's strong orange is kept
+function triRock(sc, ns, sat = 0.6) {
   const m = new T.MeshStandardMaterial({
     map: AS.t.cliff.map,
     normalMap: AS.t.cliff.nor,
@@ -15,7 +16,7 @@ function triRock(sc, ns) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vW,vWn;')
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nmat4 mI=modelMatrix;\n#ifdef USE_INSTANCING\nmI=modelMatrix*instanceMatrix;\n#endif\nvW=(mI*vec4(position,1.)).xyz;vWn=mat3(mI)*normal;'
+        '#include <begin_vertex>\nmat4 mI=modelMatrix;\n#ifdef USE_INSTANCING\nmI=modelMatrix*instanceMatrix;\n#endif\nvW=(mI*vec4(position,1.)).xyz;// many rocks are stretched: a normal goes the other way from the stretch\nvWn=mat3(mI)*(normal/vec3(dot(mI[0],mI[0]),dot(mI[1],mI[1]),dot(mI[2],mI[2])));'
       );
     const S = sc.toFixed(3);
     q.fragmentShader = q.fragmentShader
@@ -26,7 +27,9 @@ function triRock(sc, ns) {
           S +
           ';vec3 tA=texture2D(map,qq.zy).rgb*tw.x+texture2D(map,qq.xz).rgb*tw.y+texture2D(map,qq.xy).rgb*tw.z;vec3 qb=vW*' +
           S +
-          '*.23+.37;vec3 tB=texture2D(map,qb.zy).rgb*tw.x+texture2D(map,qb.xz).rgb*tw.y+texture2D(map,qb.xy).rgb*tw.z;float bd=sin(vW.y*1.1+sin(vW.x*.13)*1.3+sin(vW.z*.11)*1.1);diffuseColor.rgb*=tA*(tB*1.5+.42)*(1.+.13*bd)*1.5;'
+          '*.23+.37;vec3 tB=texture2D(map,qb.zy).rgb*tw.x+texture2D(map,qb.xz).rgb*tw.y+texture2D(map,qb.xy).rgb*tw.z;float bd=sin(vW.y*1.1+sin(vW.x*.13)*1.3+sin(vW.z*.11)*1.1);diffuseColor.rgb*=tA*(tB*1.5+.42)*(1.+.13*bd)*1.22;diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.45,.45,.1)))*vec3(1.2,.93,.64),diffuseColor.rgb,' +
+          sat.toFixed(2) +
+          ');'
       )
       .replace(
         '#include <normal_fragment_maps>',

@@ -588,6 +588,18 @@ function dress() {
       k++;
     }
   }
+  // how far the ground falls within r metres
+  const drop = (x, z, r) => {
+    let m = 0;
+    for (let i = 0; i < 16; i++) {
+      const k = i % 2 ? 1 : 0.6;
+      m = Math.min(
+        m,
+        H(x + Math.cos((i / 16) * TAU) * r * k, z + Math.sin((i / 16) * TAU) * r * k) - H(x, z)
+      );
+    }
+    return m;
+  };
   // a stone arch across the south road, and pillars standing about in the open like people waiting
   {
     let X = 24,
@@ -650,7 +662,11 @@ function dress() {
         if (roadD(X, Z)[0] < 9) continue;
         const n = R0() < 0.55 ? 'hoodoo_a' : 'hoodoo_b',
           s = 0.8 + R0() * 1.1;
-        put(n, X, H(X, Z) - 0.35, Z, R0() * 6, [s, s * (0.9 + R0() * 0.5), s], { c: red() });
+        const ry = R0() * 6,
+          sy = s * (0.9 + R0() * 0.5),
+          c = red(); // drawn even if it is not used, or everything after it would move
+        if (drop(X, Z, 3.4 * s) < -2 * sy) continue; // half over an edge
+        put(n, X, H(X, Z) - 0.35, Z, ry, [s, sy, s], { c });
         addCol(X, H(X, Z) + 2.6 * s, Z, 1.45 * s, 3 * s, 1.45 * s);
       }
       k++;
@@ -679,6 +695,12 @@ function dress() {
       y = Math.min(y, H(x + X * cs + Z * sn, z - X * sn + Z * cs));
     }
     y = Math.max(y, y9 - D[1] * s * 0.45) + dy * 0.5;
+    // its foot goes 3 m down and out. Where the ground falls further than that it would hang over the edge
+    for (let i = 0; i < 16; i++) {
+      const X = Math.cos((i / 16) * TAU) * D[0] * s * 0.58,
+        Z = Math.sin((i / 16) * TAU) * D[2] * s * 0.66;
+      if (H(x + X * cs + Z * sn, z - X * sn + Z * cs) < y - 2.8 * s) return;
+    }
     put(n, x, y, z, a, s, { c });
     addCol(x, y + D[1] * s * 0.44, z, D[0] * s * 0.27, D[1] * s * 0.44, D[2] * s * 0.36, a);
     for (const k of [-1, 1])

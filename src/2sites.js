@@ -721,7 +721,7 @@ function sites2() {
     B.at(0, 0, 0, 0, () => {
       for (const [x, z, a, k] of [
         [-4.6, 2, 0.4, 1.5],
-        [4.8, 2.2, -0.5, 1.6],
+        [4.8, 2.2, -0.15, 1.6],
         [0, -1.5, 0, 2]
       ]) {
         put('mesa_a', s.x + x, s.h - 1.2, s.z + z - 4.2, a, k * 0.75, { c: new T.Color(0.74, 0.6, 0.5) });
@@ -925,18 +925,20 @@ function sites2() {
         x = Math.sin(a) * 8.6,
         z = Math.cos(a) * 8.6,
         ht = 1.9 + h * 0.42;
-      const g = rockBlob(i * 3.7 + 2, 0.62, ht * 0.62, 0.44);
-      const m = new T.MeshStandardMaterial({
-        map: AS.t.rock.map,
-        normalMap: AS.t.rock.nor,
-        color: 0xb8a48e,
-        roughness: 1,
-        emissive: 0x40c0b0,
-        emissiveIntensity: 0
-      });
+      // its own material, because each of them can light up
+      const m = triRock(0.34, 1.5, 0.3);
+      m.color.setRGB(0.66, 0.6, 0.54);
+      m.emissive.set(0x40c0b0);
+      m.emissiveIntensity = 0;
       m.dust = 0.4;
-      const M = grpAdd(new T.Mesh(g, m), s.x + x, H(s.x + x, s.z + z) - 0.1, s.z + z, a);
-      M.scale.y = 1.55;
+      const M = grpAdd(
+        new T.Mesh(propParts('menhir#' + (i % 3))[0][0], m),
+        s.x + x,
+        H(s.x + x, s.z + z) - 0.1,
+        s.z + z,
+        a + (i % 2) * PI
+      );
+      M.scale.set(1.05, ht + 0.1, 0.95);
       M.rotation.z = (hsh(i, 3) - 0.5) * 0.12;
       B.col(x, ht / 2, z, 0.42, ht / 2, 0.32, { ry: a });
       const q = { h, m, M, x: s.x + x, z: s.z + z, gl: 0 };

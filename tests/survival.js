@@ -120,6 +120,17 @@
   await T('shoot fauna', () => {
     const d = NS.FA.filter(a => a.t === 'deer')[0];
     NS.SUN.lock = 0;
+    NS.P.dead = 0;
+    NS.P.hp = NS.P.max;
+    // the coyotes from the part before are still hunting: they walked into the shot, or killed the one who fired it
+    for (const a of NS.FA)
+      if (a.t === 'coyote') {
+        a.h = { x: -250, z: -250, id: 'away' };
+        a.p.set(-250, NS.H(-250, -250), -250);
+        a.st = 'walk';
+        a.far = true;
+      }
+    NS.clr();
     NS.go(30, null, 110, 0, -0.02, 200, 40);
     d.p.set(30, NS.H(30, 98), 98);
     d.yaw = 1.57;
