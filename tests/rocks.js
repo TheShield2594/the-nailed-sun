@@ -4,7 +4,7 @@
   const V = await p.evaluate(() => {
     const N = NS,
       { T, V3, H } = N,
-      o = { n: 0, float: [], inside: 0, air: 0, bare: 0, bald: 0, rays: 0, kinds: {} },
+      o = { n: 0, float: [], inside: 0, air: 0, bare: 0, bald: 0, rays: 0, kinds: {}, open: [] },
       // the sides of a model at knee height and below, one corner for each eighth of the way around
       feet = g => {
         const a = g.attributes.position,
@@ -14,6 +14,27 @@
           if (!q[k] || a.getY(i) < q[k].y) q[k] = new V3().fromBufferAttribute(a, i);
         }
         return q.filter(Boolean);
+      },
+      // where a model is cut open: sides of triangles that no other triangle shares
+      rim = g => {
+        const a = g.attributes.position,
+          id = new Map(),
+          at = [...Array(a.count).keys()].map(i => {
+            const k = [a.getX(i), a.getY(i), a.getZ(i)].map(q => q.toFixed(3)).join();
+            if (!id.has(k)) id.set(k, i);
+            return id.get(k);
+          }),
+          n = new Map();
+        for (let i = 0; i < g.index.count; i += 3)
+          for (let j = 0; j < 3; j++) {
+            const e = [at[g.index.getX(i + j)], at[g.index.getX(i + ((j + 1) % 3))]]
+              .sort((x, y) => x - y)
+              .join();
+            n.set(e, (n.get(e) || 0) + 1);
+          }
+        return [...n]
+          .filter(q => q[1] === 1)
+          .flatMap(q => q[0].split(',').map(i => new V3().fromBufferAttribute(a, +i)));
       },
       M = new T.Matrix4(),
       inv = new T.Matrix4(),
@@ -25,6 +46,7 @@
       const k = m.isInstancedMesh && /^p:((mesa|hoodoo|arch)_\w)$/.exec(m.name)?.[1];
       if (!k) return;
       const F = feet(m.geometry),
+        O = rim(m.geometry),
         one = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ side: T.DoubleSide }));
       one.matrixAutoUpdate = false;
       for (let i = 0; i < m.count; i++) {
@@ -33,6 +55,9 @@
         o.kinds[k] = (o.kinds[k] || 0) + 1;
         const up = Math.max(...F.map(f => (v.copy(f).applyMatrix4(M), v.y - H(v.x, v.z))));
         if (up > 0.05) o.float.push([k, +up.toFixed(1), Math.round(v.x), Math.round(v.z)]);
+        const gap = Math.max(...O.map(f => (v.copy(f).applyMatrix4(M), v.y - H(v.x, v.z))));
+        if (gap > 0.05)
+          o.open.push([k, +gap.toFixed(1), Math.round(v.setFromMatrixPosition(M).x), Math.round(v.z)]);
         // from eight sides towards the middle, at the height of a chest: what is seen first, and what is hit first
         if (i % 3 || k === 'arch_a') continue;
         one.matrixWorld.copy(M);
@@ -126,6 +151,7 @@
   ok('no rock hangs over the ground', !V.float.length, V.float.slice(0, 8));
   // what is left of inside is mostly rubble at the foot, which you wade into.
   // The rocks before these: 23 in 100 inside, 6 in 100 air. These: 10 and 2
+  ok('no rock is open where you can see it', !V.open.length, V.open.slice(0, 8));
   ok('no rock inside the hut at the mine', V.hut === 0, V.hut);
   ok('every rock has its walls', V.bald === 0, V.bald);
   ok('the walls are where the rock is', V.inside / V.rays < 0.15 && V.air / V.rays < 0.04, [

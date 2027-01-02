@@ -92,7 +92,9 @@ def stone(seed,d=.022):
 TAU_=2*math.pi
 
 def mesh(name,F,tris,shade=1):
-    f,g,t,w=F;g=gaussian_filter(g,.6);P,I,_,_=marching_cubes(g,0);at=lambda a,p:map_coordinates(a,((p-f.lo)/f.d).T,order=1,mode='nearest')
+    f,g,t,w=F;g=gaussian_filter(g,.6)
+    for q in (g[0],g[-1],g[:,:,0],g[:,:,-1]):np.maximum(q,f.d,out=q) # closed at the sides of the box. Only the bottom stays open
+    P,I,_,_=marching_cubes(g,0);at=lambda a,p:map_coordinates(a,((p-f.lo)/f.d).T,order=1,mode='nearest')
     P=P*f.d+f.lo;m=bpy.data.meshes.new(name);m.from_pydata([(p[0],-p[2],p[1]) for p in P],[],I.tolist());m.update();o=bpy.data.objects.new(name,m);bpy.context.scene.collection.objects.link(o)
     # loose crumbs go, and so does the flat underside
     B=bmesh.new();B.from_mesh(m);B.verts.ensure_lookup_table();seen=set();best=[]
