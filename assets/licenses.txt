@@ -71,6 +71,8 @@ PPSH-41 Low Poly by Leonard Doye Alias Leoskateman (https://sketchfab.com/leoska
 Minecart - LowPoly - Rigged by Veeds (https://sketchfab.com/veeds3d) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/minecart-lowpoly-rigged-1c50029664cf4ee5813066058b3efe62
 Abandoned Mine Entrance Portal by Pigcraft (https://sketchfab.com/s8819296) | CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) | https://sketchfab.com/3d-models/abandoned-mine-entrance-portal-3610d41ccd0e4b8e834ec73cb61a70f6
 
+Red rocks and standing stones (mesa_a, mesa_b, mesa_c, hoodoo_a, hoodoo_b, arch_a, menhir): made for this game with a script in Blender, tools/models/rock.py. Their texture is a cliff scan from Poly Haven, CC0.
+
 Music: composed for this game, performed from samples of the Versilian Studios Chamber Orchestra 2, Community Edition (CC0 1.0, github.com/sgossner/VSCO-2-CE) and guitar and harmonium samples from tonejs-instruments by Nicholaus P. Brosowsky (CC BY 3.0, github.com/nbrosowsky/tonejs-instruments).
 Voices: synthetic, generated with Kokoro-82M (Apache License 2.0, huggingface.co/hexgrad/Kokoro-82M). No real person was recorded.
 

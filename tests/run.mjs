@@ -23,6 +23,7 @@ const FULL = [
     'shadow',
     'thin',
     'prizes',
+    'rocks',
     'tower',
     'deep',
     'places',

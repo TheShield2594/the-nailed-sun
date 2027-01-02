@@ -162,7 +162,7 @@ const TKEYS = [
 ];
 const CREDITS = [
   'Scanned scenery from Poly Haven. People, animals and motion capture from Microsoft Rocketbox, MIT licence. Built with three.js. Lettering in Grenze Gotisch and Grenze by Omnibus-Type.',
-  'The townsfolk, Brother Tallow, Sister Vitrine, Mother Meridian, Wren, the dog, the coyotes and the water crane were made for this game with Tripo.',
+  'The townsfolk, Brother Tallow, Sister Vitrine, Mother Meridian, Wren, the dog, the coyotes and the water crane were made for this game with Tripo. The red rocks and the standing stones were made for it in Blender.',
   'Models from Sketchfab, adapted.',
   'CC BY: Saloon Interior by LaurenD, Flintlock Rifle by Robert Berrier, Locomotive by yanix, Railway Container by snofaeratu, DAOtown Building Kit by m3org, Western Safe by Thomas_Crozelon, FP Arms, Cultist, Skeleton Lord and Portal by DJMaesen, Henry Rifle by Zverev Kirill, Shotgun by Ryan_Nein, Saguaro by PlantCatalog, Sister Vesper and Iron Vagabond by 6, Old Shovel by Oliver Triplett, PPSh-41 by Leonard Doye, Minecart by Veeds, Abandoned Mine Entrance, Crimson Death Knight, Gaunt Hourglass Reaper, Arbalest Marksman and Corrupted Fallen Priest by Pigcraft, Camel by kenchoo, Stag by iRahulRajput, Goat by Tolibjon, White-headed Vulture by The Watt Institution, Crow by Alexei Ostapenko.',
   'CC BY-SA: Covered Wagon by shuvalov.di.',

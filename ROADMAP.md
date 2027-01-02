@@ -65,7 +65,7 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 | Global illumination | One bounce, from what is on screen. More only if the read-out shows room |
 | ACES tone mapping | The game uses AgX. Try ACES side by side if wanted |
 | Physics engine, collapsing buildings | Starts with the water tower, above |
-| Blender with exposed settings, geometry from scripts | Blender prepares the characters. The nails and Wren's floor are made in code. Next: rocks |
+| Blender with exposed settings, geometry from scripts | Blender prepares the characters. The nails and Wren's floor are made in code. The red rocks and the standing stones come from a Blender script, `tools/models/rock.py` |
 | Triangle budgets, detail kept in normal maps | Done for most characters. Baked occlusion maps are optional |
 | WebGPU | Not planned. Every shader would have to be rewritten. Look again after the read-out |
 | ElevenLabs | Not connected. Files made there can be added to `assets/` |
@@ -79,6 +79,10 @@ It is done when it can be finished all three ways, each choice shows in Vesper, 
 - The recordings and sample packs behind the sounds and music are not in the repository. `assets/licenses.txt` says where they came from.
 
 ## Done
+
+**2 January 2027**
+- The red rocks are sandstone now: thick beds and thin ones, cracks, and rubble at the foot. None of them hangs over the ground, and you bump into them much closer to where they are seen. The nine standing stones are cut stone, and their heights are easier to tell apart.
+- Aiming works again after the spade
 
 **31 December 2026**
 - Sneaking pays: from behind a gun does double and the shovel triple, and a shovel that ends it wakes nobody. Cultists pray facing the sun, so moving it turns their backs
