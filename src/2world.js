@@ -16,7 +16,7 @@ function triRock(sc, ns, sat = 0.6) {
       .replace('#include <common>', '#include <common>\nvarying vec3 vW,vWn;')
       .replace(
         '#include <begin_vertex>',
-        '#include <begin_vertex>\nmat4 mI=modelMatrix;\n#ifdef USE_INSTANCING\nmI=modelMatrix*instanceMatrix;\n#endif\nvW=(mI*vec4(position,1.)).xyz;vWn=mat3(mI)*normal;'
+        '#include <begin_vertex>\nmat4 mI=modelMatrix;\n#ifdef USE_INSTANCING\nmI=modelMatrix*instanceMatrix;\n#endif\nvW=(mI*vec4(position,1.)).xyz;// many rocks are stretched: a normal goes the other way from the stretch\nvWn=mat3(mI)*(normal/vec3(dot(mI[0],mI[0]),dot(mI[1],mI[1]),dot(mI[2],mI[2])));'
       );
     const S = sc.toFixed(3);
     q.fragmentShader = q.fragmentShader

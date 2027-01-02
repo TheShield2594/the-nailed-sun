@@ -4,7 +4,7 @@
   const V = await p.evaluate(() => {
     const N = NS,
       { T, V3, H } = N,
-      o = { n: 0, float: [], inside: 0, air: 0, rays: 0, kinds: {} },
+      o = { n: 0, float: [], inside: 0, air: 0, bare: 0, rays: 0, kinds: {} },
       // the sides of a model at knee height and below, one corner for each eighth of the way around
       feet = g => {
         const a = g.attributes.position,
@@ -16,6 +16,7 @@
         return q.filter(Boolean);
       },
       M = new T.Matrix4(),
+      inv = new T.Matrix4(),
       rc = new T.Raycaster(),
       v = new V3();
     N.scene.updateMatrixWorld();
@@ -25,6 +26,8 @@
       const F = feet(m.geometry),
         one = new T.Mesh(m.geometry, new T.MeshBasicMaterial({ side: T.DoubleSide }));
       one.matrixAutoUpdate = false;
+      m.geometry.computeBoundingBox();
+      const box = m.geometry.boundingBox;
       for (let i = 0; i < m.count; i++) {
         m.getMatrixAt(i, M);
         o.n++;
@@ -34,6 +37,7 @@
         // from eight sides towards the middle, at the height of a chest: what is seen first, and what is hit first
         if (i % 3 || k === 'arch_a') continue;
         one.matrixWorld.copy(M);
+        inv.copy(M).invert();
         const c = new V3().setFromMatrixPosition(M);
         for (let j = 0; j < 8; j++) {
           const a = (j / 8) * 2 * Math.PI,
@@ -57,7 +61,16 @@
               if (h >= 0) wall = t + h;
             }
           }
-          if (rock < 0) continue;
+          // a wall and no rock: only if the wall stands inside the space this rock takes up. Other things have walls too
+          if (rock < 0) {
+            if (wall < 0) continue;
+            const x = s.x + d.x * wall,
+              z = s.z + d.z * wall;
+            v.set(x, H(x, z) + 1.1, z).applyMatrix4(inv);
+            if (!box.containsPoint(v)) continue;
+            rock = 99;
+            o.bare++;
+          }
           o.rays++;
           if (wall < 0 || wall - rock > 1.5) o.inside++;
           if (wall >= 0 && rock - wall > 1.5) o.air++;
@@ -76,9 +89,12 @@
         if (Math.hypot(v.x - s.x, v.z - s.z) > 20) continue;
         for (let j = 0; j < a.count; j++) {
           v.fromBufferAttribute(a, j).applyMatrix4(M);
-          const x = v.x - s.x,
-            z = v.z - s.z;
-          if (x > 8 && x < 14.8 && z > 4.3 && z < 11.7 && v.y > H(v.x, v.z)) o.hut++;
+          // in the hut's own directions: it is 6 by 5.5 and turned, see MINE HEAD in 2sites.js
+          const x = v.x - s.x - 11,
+            z = v.z - s.z - 8,
+            c = Math.cos(-0.9),
+            n = Math.sin(-0.9);
+          if (Math.abs(x * c - z * n) < 3 && Math.abs(x * n + z * c) < 2.75 && v.y > H(v.x, v.z)) o.hut++;
         }
       }
     });
@@ -87,7 +103,8 @@
   console.log(JSON.stringify({ ...V, float: V.float.length }));
   ok('all six kinds stand in the desert', Object.keys(V.kinds).length === 6 && V.n > 150, V.kinds);
   ok('no rock hangs over the ground', !V.float.length, V.float.slice(0, 8));
-  // most of what is left is rubble at the foot, which you wade into. With the rocks before these it was 41 in 100
+  // most of inside is rubble at the foot, which you wade into. Most of air is where a rock leans on a steep cliff.
+  // The rocks before these: 38 in 100 inside, 21 in 100 air
   ok('no rock inside the hut at the mine', V.hut === 0, V.hut);
   ok('the walls are where the rock is', V.inside / V.rays < 0.25 && V.air / V.rays < 0.2, [
     V.inside,

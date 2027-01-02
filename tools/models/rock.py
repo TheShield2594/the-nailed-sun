@@ -116,8 +116,10 @@ def mesh(name,F,tris,shade=1):
     if len(m.polygons)>tris*1.02:q=o.modifiers.new('d','DECIMATE');q.ratio=tris/len(m.polygons);bpy.ops.object.modifier_apply(modifier='d')
     # light: how much sky each corner sees, with the ground in the way
     size=max(f.n)*f.d;S=bpy.context.scene;bpy.ops.mesh.primitive_plane_add(size=size*6,location=(0,0,-.05*size*.1));pl=bpy.context.object
+    for q in S.objects:q.hide_render=q not in(o,pl) # stones made before this one would throw it into shade
     S.render.engine='CYCLES';S.cycles.device='CPU';S.cycles.samples=96;w_=S.world or bpy.data.worlds.new('W');S.world=w_;w_.light_settings.distance=size*.3;sel(o)
     m=o.data;m.color_attributes.active_color_index=0;bpy.ops.object.bake(type='AO',target='VERTEX_COLORS');bpy.data.objects.remove(pl)
+    for q in S.objects:q.hide_render=False
     V_=np.array([v.co for v in m.vertices]);p=np.stack([V_[:,0],V_[:,2],-V_[:,1]],1)
     ao=np.array([a.color[0] for a in m.color_attributes[0].data]);ao=np.where(p[:,1]<.1,np.maximum(ao,.35),ao);ao=.16+.84*np.clip(ao,0,1)**.9
     T_,W_=at(t,p),at(w,p);C=np.stack([ao*T_*(1+.03*W_),ao*T_*(1-.05*W_),ao*T_*(1-.1*W_)],1)
@@ -144,5 +146,5 @@ if __name__=='__main__':
         if os.environ.get('LOOK'):
             b=bpy.data.materials['rock'];b.use_nodes=True;nt=b.node_tree;c=nt.nodes.new('ShaderNodeVertexColor');c.layer_name='Col';mx=nt.nodes.new('ShaderNodeVectorMath');mx.operation='MULTIPLY';mx.inputs[1].default_value=(.62,.34,.2);nt.links.new(c.outputs[0],mx.inputs[0]);nt.links.new(mx.outputs[0],nt.nodes['Principled BSDF'].inputs[0]);nt.nodes['Principled BSDF'].inputs['Roughness'].default_value=1
             for i,q in enumerate(o):q.location.x=i*1.4
-            P=[q.matrix_world@v.co for q in o for v in q.data.vertices];bpy.context.view_layer.update();h=max(p.z for p in P);L=max(p.x for p in P)
+            bpy.context.view_layer.update();P=[q.matrix_world@v.co for q in o for v in q.data.vertices];h=max(p.z for p in P);L=max(p.x for p in P)
             shot(os.path.join(out,k+'.png'),((1.4 if k=='menhir' else 0),0,h*.42),max(h*3.2,L*3.3)+(1 if k=='menhir' else 0),25,10,(640,420))
