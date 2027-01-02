@@ -533,7 +533,7 @@ function updVM(dt) {
   const s = VS_,
     g = gun();
   s.kick = damp(s.kick, 0, 11, dt);
-  s.aim = damp(s.aim, inp.aim && !s.rel && !SUN.held && !s.dig && g ? 1 : 0, 14, dt);
+  s.aim = damp(s.aim, inp.aim && !s.rel && !SUN.held && !(s.dig > 0) && g ? 1 : 0, 14, dt);
   s.swap = Math.max(0, s.swap - dt * 3.6);
   const sp = Math.hypot(P.v.x, P.v.z);
   if (P.gnd && !(P.slide > 0)) s.bob += (sp * dt * PI) / (P.sprint ? 2.6 : 1.95);
@@ -592,7 +592,7 @@ function updVM(dt) {
   }
   animGun(dt);
   if (s.dig > 0) {
-    s.dig -= dt * 2.1;
+    s.dig = Math.max(0, s.dig - dt * 2.1);
     const k = 1 - s.dig;
     VS.visible = true;
     const a =
